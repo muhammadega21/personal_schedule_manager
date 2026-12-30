@@ -495,6 +495,10 @@ export function findAvailableSlots(input: FindSlotsInput): FindSlotsResult {
         durationMinutes: input.durationMinutes,
         timezone: preferences.timezone,
         score,
+        disruptionCostMinutes:
+          requestedStartMs === null
+            ? dayOffset * 24 * 60
+            : Math.round(Math.abs(candidate.startMs - requestedStartMs) / MS_PER_MINUTE),
         reasons
       });
     }
@@ -523,6 +527,7 @@ export function findAvailableSlots(input: FindSlotsInput): FindSlotsResult {
   candidates.sort(
     (a, b) =>
       b.score - a.score ||
+      a.disruptionCostMinutes - b.disruptionCostMinutes ||
       new Date(a.plannedStartAt).getTime() - new Date(b.plannedStartAt).getTime()
   );
 

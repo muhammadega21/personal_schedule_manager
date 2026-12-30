@@ -12,6 +12,7 @@ import { tasksRouter } from "./modules/tasks/tasks.router.js";
 import { scheduleTemplatesRouter } from "./modules/schedule-templates/schedule-templates.router.js";
 import { schedulesRouter, schedulingRouter } from "./modules/scheduling/scheduling.router.js";
 import { aiActivityRouter } from "./modules/ai-activity/ai-activity.router.js";
+import { reschedulerRouter } from "./modules/rescheduler/rescheduler.router.js";
 import { AppError, sendError } from "./shared/errors.js";
 
 export const app = express();
@@ -53,6 +54,7 @@ app.use("/api/schedule-templates", scheduleTemplatesRouter);
 app.use("/api/schedules", schedulesRouter);
 app.use("/api/scheduling", schedulingRouter);
 app.use("/api/ai", aiActivityRouter);
+app.use("/api/rescheduler", reschedulerRouter);
 
 app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {
   void _next;

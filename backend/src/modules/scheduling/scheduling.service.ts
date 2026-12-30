@@ -408,6 +408,9 @@ export async function createOneTimeOccurrence(
     }
   });
 
+  const { createConflictProposal } = await import("../rescheduler/rescheduler.service.js");
+  await createConflictProposal(userId, created.id);
+
   const conflictCheck = await checkConflicts(userId, {
     date: params.date,
     startTime: params.startTime,
@@ -517,6 +520,9 @@ export async function updateOccurrenceTime(
     timezone,
     excludeOccurrenceId: updated.id
   });
+
+  const { createConflictProposal } = await import("../rescheduler/rescheduler.service.js");
+  await createConflictProposal(userId, updated.id);
 
   return serializeCalendarOccurrence(
     updated,

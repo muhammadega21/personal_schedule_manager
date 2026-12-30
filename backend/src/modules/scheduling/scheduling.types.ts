@@ -66,6 +66,7 @@ export type SlotCandidate = {
   durationMinutes: number;
   timezone: string;
   score: number;
+  disruptionCostMinutes: number;
   reasons: string[];
 };
 

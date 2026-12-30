@@ -68,6 +68,7 @@ enum ProposalStatus {
   approved
   rejected
   expired
+  stale
 }
 
 enum ReminderType {
@@ -316,24 +317,30 @@ model AIDraftItem {
 }
 
 model RescheduleProposal {
-  id           String         @id @default(uuid()) @db.Uuid
-  userId       String         @map("user_id") @db.Uuid
-  triggerReason String        @map("trigger_reason")
-  status       ProposalStatus @default(pending)
-  expiresAt    DateTime       @map("expires_at") @db.Timestamptz(6)
-  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                  String         @id @default(uuid()) @db.Uuid
+  userId              String         @map("user_id") @db.Uuid
+  triggerReason       String         @map("trigger_reason")
+  triggerOccurrenceId String?        @map("trigger_occurrence_id") @db.Uuid
+  status              ProposalStatus @default(pending)
+  summary             String?
+  expiresAt           DateTime       @map("expires_at") @db.Timestamptz(6)
+  decidedAt           DateTime?      @map("decided_at") @db.Timestamptz(6)
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   items RescheduleProposalItem[]
 
   @@index([userId, status])
+  @@index([status, expiresAt])
   @@map("reschedule_proposals")
 }
 
 model RescheduleProposalItem {
   id           String @id @default(uuid()) @db.Uuid
   proposalId   String @map("proposal_id") @db.Uuid
-  occurrenceId String @map("occurrence_id") @db.Uuid
+  occurrenceId String         @map("occurrence_id") @db.Uuid
+  oldScheduleDate DateTime    @map("old_schedule_date") @db.Date
+  newScheduleDate DateTime    @map("new_schedule_date") @db.Date
   oldStartAt   DateTime @map("old_start_at") @db.Timestamptz(6)
   oldEndAt     DateTime @map("old_end_at") @db.Timestamptz(6)
   newStartAt   DateTime @map("new_start_at") @db.Timestamptz(6)

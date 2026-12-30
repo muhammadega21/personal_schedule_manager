@@ -582,46 +582,46 @@ Pengguna dapat memasukkan aktivitas dengan kalimat natural, memeriksa draft, mem
 
 ### Backend
 
-- [ ] Definisikan pemicu rescheduling: aktivitas baru bentrok, aktivitas terlambat, postponed/skipped yang meminta slot, atau perubahan aktual.
-- [ ] Identifikasi occurrence yang benar-benar terdampak.
-- [ ] Kecualikan Fixed, Completed, dan In Progress dari occurrence yang akan dipindah.
-- [ ] Cari kandidat slot menggunakan Scheduling Engine.
-- [ ] Urutkan kandidat berdasarkan scoring dan disruption cost.
-- [ ] Buat proposal dengan status pending dan masa berlaku.
-- [ ] Simpan proposal items: waktu lama, waktu baru, tanggal lama/baru, expected version, alasan.
-- [ ] Buat endpoint detail proposal.
-- [ ] Buat edit proposal yang memvalidasi ulang kandidat.
-- [ ] Implementasikan reject.
-- [ ] Implementasikan expiry job.
-- [ ] Implementasikan approval dengan transaction, lock, ownership check, status check, expiry check, dan version check.
-- [ ] Revalidate seluruh konflik tepat sebelum commit.
-- [ ] Jika occurrence berubah, tandai proposal stale; jangan menerapkan perubahan parsial.
-- [ ] Simpan `schedule_history` dalam transaksi yang sama.
-- [ ] Batalkan dan buat ulang reminder yang terdampak setelah approval.
+- [x] Definisikan pemicu rescheduling: aktivitas baru bentrok, aktivitas terlambat, postponed/skipped yang meminta slot, atau perubahan aktual.
+- [x] Identifikasi occurrence yang benar-benar terdampak.
+- [x] Kecualikan Fixed, Completed, dan In Progress dari occurrence yang akan dipindah.
+- [x] Cari kandidat slot menggunakan Scheduling Engine.
+- [x] Urutkan kandidat berdasarkan scoring dan disruption cost.
+- [x] Buat proposal dengan status pending dan masa berlaku.
+- [x] Simpan proposal items: waktu lama, waktu baru, tanggal lama/baru, expected version, alasan.
+- [x] Buat endpoint detail proposal.
+- [x] Buat edit proposal yang memvalidasi ulang kandidat.
+- [x] Implementasikan reject.
+- [x] Implementasikan expiry job.
+- [x] Implementasikan approval dengan transaction, lock, ownership check, status check, expiry check, dan version check.
+- [x] Revalidate seluruh konflik tepat sebelum commit.
+- [x] Jika occurrence berubah, tandai proposal stale; jangan menerapkan perubahan parsial.
+- [x] Simpan `schedule_history` dalam transaksi yang sama.
+- [x] Batalkan dan buat ulang reminder yang terdampak setelah approval.
 
 ### Frontend
 
-- [ ] Buat pending proposal panel pada Dashboard.
-- [ ] Buat detail proposal dengan before/after comparison.
-- [ ] Tampilkan jumlah aktivitas terdampak.
-- [ ] Tampilkan alasan per perubahan.
-- [ ] Tampilkan bahwa Fixed dan Completed tidak berubah.
-- [ ] Buat action `Terapkan perubahan`, `Edit rekomendasi`, `Tolak`.
-- [ ] Buat stale state dengan `Hitung ulang rekomendasi` dan tanpa tombol approve.
-- [ ] Cegah double submit saat approval.
-- [ ] Perbarui kalender hanya setelah server mengembalikan sukses.
+- [x] Buat pending proposal panel pada Dashboard.
+- [x] Buat detail proposal dengan before/after comparison.
+- [x] Tampilkan jumlah aktivitas terdampak.
+- [x] Tampilkan alasan per perubahan.
+- [x] Tampilkan bahwa Fixed dan Completed tidak berubah.
+- [x] Buat action `Terapkan perubahan`, `Edit rekomendasi`, `Tolak`.
+- [x] Buat stale state dengan `Hitung ulang rekomendasi` dan tanpa tombol approve.
+- [x] Cegah double submit saat approval.
+- [x] Perbarui kalender hanya setelah server mengembalikan sukses.
 
 ### Testing
 
-- [ ] Proposal pending tidak mengubah occurrence aktif.
-- [ ] Reject menjaga jadwal lama.
-- [ ] Approval mengubah semua item dalam satu transaksi.
-- [ ] Satu item gagal menyebabkan seluruh transaksi rollback.
-- [ ] Version mismatch membuat proposal stale.
-- [ ] Proposal expired tidak dapat disetujui.
-- [ ] Dua approval request tidak menghasilkan perubahan ganda.
-- [ ] Fixed/Completed/In Progress tidak dapat menjadi item pindah.
-- [ ] Reminder lama dibatalkan dan jadwal baru dibuat setelah approval.
+- [x] Proposal pending tidak mengubah occurrence aktif.
+- [x] Reject menjaga jadwal lama.
+- [x] Approval mengubah semua item dalam satu transaksi.
+- [x] Satu item gagal menyebabkan seluruh transaksi rollback.
+- [x] Version mismatch membuat proposal stale.
+- [x] Proposal expired tidak dapat disetujui.
+- [x] Dua approval request tidak menghasilkan perubahan ganda.
+- [x] Fixed/Completed/In Progress tidak dapat menjadi item pindah.
+- [x] Reminder lama dibatalkan dan jadwal baru dibuat setelah approval.
 
 ### Output
 
@@ -629,10 +629,14 @@ Pengguna dapat meninjau dan menyetujui rekomendasi rescheduling yang aman.
 
 ### Exit Criteria
 
-- Tidak ada silent rescheduling.
-- Proposal selalu memiliki before/after dan alasan.
-- Persetujuan mengulang validasi pada data terbaru.
-- Atomicity dan optimistic concurrency lulus pengujian.
+- [x] Tidak ada silent rescheduling.
+- [x] Proposal selalu memiliki before/after dan alasan.
+- [x] Persetujuan mengulang validasi pada data terbaru.
+- [x] Atomicity dan optimistic concurrency lulus pengujian.
+
+### Sisa Pekerjaan Phase 6
+
+Tidak ada sisa pekerjaan Phase 6.
 
 ---
 
@@ -824,10 +828,10 @@ Bagian ini dipakai untuk memantau pekerjaan secara lebih granular. Task yang ber
 - [ ] `DEV-033` Implementasikan editable AI draft items.
 - [ ] `DEV-034` Implementasikan AI confirmation transaction.
 - [ ] `DEV-035` Implementasikan conflict review.
-- [ ] `DEV-036` Implementasikan reschedule proposal generator.
-- [ ] `DEV-037` Implementasikan proposal edit/reject/expiry.
-- [ ] `DEV-038` Implementasikan proposal approval dengan version check.
-- [ ] `DEV-039` Implementasikan schedule history.
+- [x] `DEV-036` Implementasikan reschedule proposal generator.
+- [x] `DEV-037` Implementasikan proposal edit/reject/expiry.
+- [x] `DEV-038` Implementasikan proposal approval dengan version check.
+- [x] `DEV-039` Implementasikan schedule history.
 
 ## 8.5 Tracking, Reminder, dan Release
 

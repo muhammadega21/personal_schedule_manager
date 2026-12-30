@@ -11,6 +11,7 @@ import {
   formatTimeDot,
   getTodayDateString
 } from "../lib/formatters";
+import { RescheduleProposalPanel } from "../features/rescheduler/RescheduleProposalPanel";
 import {
   FlexibilityLabel,
   OccurrenceStatusBadge,
@@ -95,6 +96,8 @@ export function DashboardPage() {
           <span className="text-sage">Perlu perhatian</span>
         </div>
       </div>
+
+      <RescheduleProposalPanel />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Main 8-column Today Schedule */}
