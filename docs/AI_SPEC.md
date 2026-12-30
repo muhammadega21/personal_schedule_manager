@@ -8,7 +8,7 @@
 | Versi | 1.0 |
 | Tanggal | 31 Desember 2026 |
 | Status | Spesifikasi Phase 5, sebelum implementasi kode |
-| Keputusan | DEC-04A Google Gemini, DEC-04B maksimal 3 klarifikasi, DEC-04C draft 24 jam, DEC-12 batch atomik |
+| Keputusan | DEC-04A OpenRouter, DEC-04B maksimal 3 klarifikasi, DEC-04C draft 24 jam, DEC-12 batch atomik |
 
 Dokumen ini mengunci perilaku AI Activity Input. Jika bertentangan dengan PRD, Database Design, System Design, API Spec, atau Scheduling Rules pada aturan bisnis, dokumen sumber itu yang menang dan perbedaan harus dicatat. Development Plan hanya menentukan urutan kerja.
 
@@ -38,10 +38,10 @@ AI tidak boleh:
 
 | Item | Nilai |
 |---|---|
-| Provider | Google Gemini |
-| Adapter | Interface di backend. Domain `ai-activity` tidak memanggil SDK Gemini secara langsung |
-| Model | Env `GEMINI_MODEL`. Tidak di-hardcode di service |
-| Kredensial | Env `GEMINI_API_KEY` hanya di proses backend. Tidak masuk frontend, log, atau repositori |
+| Provider | OpenRouter |
+| Adapter | Interface di backend (`OpenRouterAIProvider`). Domain `ai-activity` tidak memanggil HTTP/SDK provider secara langsung |
+| Model | Env `OPENROUTER_MODEL`. Tidak di-hardcode di service |
+| Kredensial | Env `OPENROUTER_API_KEY` hanya di proses backend. Tidak masuk frontend, log, atau repositori |
 | Output | JSON terstruktur yang divalidasi Zod sebelum disentuh database |
 | Timeout | 20 detik per panggilan provider |
 | Retry | Satu kali untuk timeout, HTTP 429, dan HTTP 5xx. Tidak retry untuk output yang gagal schema lebih dari satu percobaan perbaikan |
@@ -117,7 +117,7 @@ ISO weekday: 1 Senin sampai 7 Minggu.
 
 Enum:
 
-- `priority`: `low`, `normal`, `important`, `critical` sesuai schema database yang sudah ada.
+- `priority`: `optional`, `normal`, `important`, `critical` sesuai schema database yang sudah ada (`TaskPriority`).
 - `flexibility`: `fixed`, `flexible`.
 - `intent` MVP: `create_activities`. Intent lain ditolak sebagai output tidak valid.
 
@@ -277,4 +277,4 @@ Tambahan Phase 5:
 - Draft lewat 24 jam tidak bisa dikonfirmasi.
 - Field opsional ber-default tidak memunculkan pertanyaan.
 
-Provider dipanggil lewat adapter. Test domain memakai fake adapter, bukan jaringan Gemini.
+Provider dipanggil lewat adapter. Test domain memakai fake adapter, bukan jaringan OpenRouter.

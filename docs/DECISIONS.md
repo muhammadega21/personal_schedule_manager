@@ -24,7 +24,7 @@ Dokumen ini mencatat keputusan yang dikunci sebelum implementasi dan keputusan t
 | DEC-14 | Scheduling | Rule-based deterministic engine; AI bukan scheduling engine |
 | DEC-15 | Rescheduling | Proposal → review → approve/reject; tidak ada silent changes |
 | DEC-16 | Initial active days | Senin–Jumat sebagai default database/onboarding yang dapat diubah |
-| DEC-04A | Provider LLM | Google Gemini lewat adapter backend. Model diambil dari env `GEMINI_MODEL`, bukan di-hardcode. API key hanya di `GEMINI_API_KEY` pada server. ID ini mengunci DEC-04 pada Development Plan; DEC-04 di tabel ini tetap password hashing |
+| DEC-04A | Provider LLM | OpenRouter lewat adapter backend (`OpenRouterAIProvider`). Model diambil dari env `OPENROUTER_MODEL`, bukan di-hardcode. API key hanya di `OPENROUTER_API_KEY` pada server (menggantikan Google Gemini). ID ini mengunci DEC-04 pada Development Plan; DEC-04 di tabel ini tetap password hashing |
 | DEC-04B | Batas klarifikasi AI | Maksimal 3 putaran. Setelah itu pengguna mengedit form manual. Detail di `AI_SPEC.md` |
 | DEC-04C | Kedaluwarsa draft AI | 24 jam sejak interaction dibuat, dapat diubah lewat konfigurasi. Detail di `AI_SPEC.md` |
 

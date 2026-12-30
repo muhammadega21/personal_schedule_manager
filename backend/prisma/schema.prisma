@@ -56,6 +56,13 @@ enum AIInteractionStatus {
   expired
 }
 
+enum DraftValidationState {
+  valid
+  needs_clarification
+  invalid
+  conflict
+}
+
 enum ProposalStatus {
   pending
   approved
@@ -85,10 +92,11 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  preferences UserPreference?
-  categories  Category[]
-  tasks       Task[]
-  sessions    Session[]
+  preferences    UserPreference?
+  categories     Category[]
+  tasks          Task[]
+  sessions       Session[]
+  aiInteractions AIInteraction[]
 
   @@map("users")
 }
@@ -158,6 +166,7 @@ model Task {
   category    Category?            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   templates   ScheduleTemplate[]
   occurrences ScheduleOccurrence[]
+  aiDraftItems AIDraftItem[]
 
   @@index([userId, status])
   @@index([categoryId])
@@ -179,9 +188,10 @@ model ScheduleTemplate {
   createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
-  days  TemplateDay[]
+  task        Task                 @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  days        TemplateDay[]
   occurrences ScheduleOccurrence[]
+  aiDraftItems AIDraftItem[]
 
   @@index([userId, status])
   @@index([taskId])
@@ -223,6 +233,7 @@ model ScheduleOccurrence {
   logs ActivityLog[]
   reminders Reminder[]
   proposalItems RescheduleProposalItem[]
+  aiDraftItems AIDraftItem[]
 
   @@unique([userId, originKey])
   @@index([userId, scheduleDate, status])
@@ -246,28 +257,59 @@ model ActivityLog {
 }
 
 model AIInteraction {
-  id        String              @id @default(uuid()) @db.Uuid
-  userId    String              @map("user_id") @db.Uuid
-  rawInput  String              @map("raw_input")
-  parsedOutput Json?            @map("parsed_output") @db.JsonB
-  status    AIInteractionStatus @default(processing)
-  expiresAt DateTime            @map("expires_at") @db.Timestamptz(6)
-  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                     String              @id @default(uuid()) @db.Uuid
+  userId                 String              @map("user_id") @db.Uuid
+  rawInput               String              @map("raw_input")
+  requestDate            DateTime            @map("request_date") @db.Date
+  timezone               String              @default("Asia/Jakarta") @db.VarChar(64)
+  status                 AIInteractionStatus @default(processing)
+  provider               String?             @db.VarChar(80)
+  model                  String?             @db.VarChar(120)
+  parsedOutput           Json?               @map("parsed_output") @db.JsonB
+  clarificationQuestions Json?               @map("clarification_questions") @db.JsonB
+  clarificationRounds    Int                 @default(0) @map("clarification_rounds")
+  clarificationHistory   Json?               @map("clarification_history") @db.JsonB
+  errorCode              String?             @map("error_code") @db.VarChar(80)
+  expiresAt              DateTime            @map("expires_at") @db.Timestamptz(6)
+  confirmedAt            DateTime?           @map("confirmed_at") @db.Timestamptz(6)
+  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   draftItems AIDraftItem[]
 
-  @@index([userId, status])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
   @@map("ai_interactions")
 }
 
 model AIDraftItem {
-  id          String @id @default(uuid()) @db.Uuid
-  interactionId String @map("interaction_id") @db.Uuid
-  payload     Json @db.JsonB
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  id                  String               @id @default(uuid()) @db.Uuid
+  interactionId       String               @map("interaction_id") @db.Uuid
+  title               String               @db.VarChar(180)
+  activityDate        DateTime?            @map("activity_date") @db.Date
+  startTime           DateTime?            @map("start_time") @db.Time(6)
+  endTime             DateTime?            @map("end_time") @db.Time(6)
+  durationMinutes     Int?                 @map("duration_minutes")
+  categoryName        String?              @map("category_name") @db.VarChar(80)
+  priority            TaskPriority         @default(normal)
+  flexibility         ScheduleFlexibility  @default(flexible)
+  recurrenceRule      Json?                @map("recurrence_rule") @db.JsonB
+  deadlineAt          DateTime?            @map("deadline_at") @db.Timestamptz(6)
+  notes               String?
+  scheduleRequested   Boolean              @default(false) @map("schedule_requested")
+  validationState     DraftValidationState @default(valid) @map("validation_state")
+  validationMessages  Json?                @map("validation_messages") @db.JsonB
+  createdTaskId       String?              @map("created_task_id") @db.Uuid
+  createdOccurrenceId String?              @map("created_occurrence_id") @db.Uuid
+  createdTemplateId   String?              @map("created_template_id") @db.Uuid
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  interaction AIInteraction @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+  interaction       AIInteraction       @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+  createdTask       Task?               @relation(fields: [createdTaskId], references: [id], onDelete: SetNull)
+  createdOccurrence ScheduleOccurrence? @relation(fields: [createdOccurrenceId], references: [id], onDelete: SetNull)
+  createdTemplate   ScheduleTemplate?   @relation(fields: [createdTemplateId], references: [id], onDelete: SetNull)
 
   @@index([interactionId])
   @@map("ai_draft_items")

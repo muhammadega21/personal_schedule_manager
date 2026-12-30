@@ -10,8 +10,13 @@ export default [
       parser: tsparser,
       parserOptions: { project: "./tsconfig.json" },
       globals: {
+        AbortController: "readonly",
+        Response: "readonly",
+        clearTimeout: "readonly",
         console: "readonly",
-        process: "readonly"
+        fetch: "readonly",
+        process: "readonly",
+        setTimeout: "readonly"
       }
     },
     plugins: { "@typescript-eslint": tseslint },

@@ -11,6 +11,7 @@ import { categoriesRouter } from "./modules/categories/categories.router.js";
 import { tasksRouter } from "./modules/tasks/tasks.router.js";
 import { scheduleTemplatesRouter } from "./modules/schedule-templates/schedule-templates.router.js";
 import { schedulesRouter, schedulingRouter } from "./modules/scheduling/scheduling.router.js";
+import { aiActivityRouter } from "./modules/ai-activity/ai-activity.router.js";
 import { AppError, sendError } from "./shared/errors.js";
 
 export const app = express();
@@ -28,8 +29,7 @@ app.use(
     cookie: {
       httpOnly: true,
       secure: env.NODE_ENV === "production",
-      sameSite: env.NODE_ENV === "production" ? "strict" : "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000
+      sameSite: env.NODE_ENV === "production" ? "strict" : "lax"
     }
   })
 );
@@ -52,6 +52,7 @@ app.use("/api/tasks", tasksRouter);
 app.use("/api/schedule-templates", scheduleTemplatesRouter);
 app.use("/api/schedules", schedulesRouter);
 app.use("/api/scheduling", schedulingRouter);
+app.use("/api/ai", aiActivityRouter);
 
 app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {
   void _next;

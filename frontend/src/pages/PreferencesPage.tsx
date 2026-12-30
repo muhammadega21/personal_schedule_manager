@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPut } from "../lib/api-client";
 import { CategoriesManager } from "../features/categories/CategoriesManager";
 
@@ -19,6 +20,7 @@ const initialPreferences: Preferences = {
 };
 
 export function PreferencesPage() {
+  const queryClient = useQueryClient();
   const [preferences, setPreferences] = useState(initialPreferences);
   const [message, setMessage] = useState("");
 
@@ -47,6 +49,8 @@ export function PreferencesPage() {
     setMessage("");
     try {
       await apiPut("/preferences", preferences);
+      void queryClient.invalidateQueries({ queryKey: ["me"] });
+      void queryClient.invalidateQueries({ queryKey: ["preferences"] });
       setMessage("Preferensi berhasil disimpan.");
     } catch {
       setMessage("Preferensi gagal disimpan.");

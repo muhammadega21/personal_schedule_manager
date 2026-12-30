@@ -511,56 +511,56 @@ Kalender harian dan mingguan menampilkan jadwal aktual; sistem dapat memeriksa k
 ### Persiapan AI
 
 - [x] Finalisasi `docs/AI_SPEC.md`.
-- [x] Pilih provider/model sesuai keputusan DEC-04. Gemini, lewat adapter; model dari env.
-- [ ] Buat provider adapter/interface agar provider dapat diganti.
-- [ ] Simpan API key di environment/secrets, bukan frontend.
-- [ ] Buat prompt dengan batasan: jangan mengarang tanggal/jam/durasi; gunakan null untuk informasi yang tidak diketahui.
+- [x] Pilih provider/model sesuai keputusan DEC-04. OpenRouter, lewat adapter; model dari env.
+- [x] Buat provider adapter/interface agar provider dapat diganti.
+- [x] Simpan API key di environment/secrets, bukan frontend.
+- [x] Buat prompt dengan batasan: jangan mengarang tanggal/jam/durasi; gunakan null untuk informasi yang tidak diketahui.
 - [x] Tentukan structured output schema.
-- [ ] Validasi output provider dengan Zod.
+- [x] Validasi output provider dengan Zod.
 - [x] Tetapkan timeout, retry terbatas, dan rate limit.
 
 ### Backend AI Interaction
 
-- [ ] Implementasikan `POST /api/ai/parse-activity`.
-- [ ] Ambil reference date/time dari server saat request diterima.
-- [ ] Ambil timezone akun dari preferences; jangan mempercayai timezone sembarang dari client.
-- [ ] Simpan interaction dan status processing.
-- [ ] Panggil provider adapter.
-- [ ] Validasi, normalisasi, dan simpan draft items.
-- [ ] Implementasikan clarification state dengan batas putaran.
-- [ ] Implementasikan update/delete draft item.
-- [ ] Periksa konflik awal melalui Scheduling Engine.
-- [ ] Implementasikan konfirmasi berdasarkan draft ID milik user.
-- [ ] Saat konfirmasi, baca ulang draft dari database dan validasi ulang.
-- [ ] Simpan task/template/occurrence/reminder dalam satu transaksi atomik.
-- [ ] Ubah status interaction menjadi confirmed hanya ketika transaksi berhasil.
-- [ ] Pertahankan draft ketika penyimpanan gagal.
-- [ ] Implementasikan expiry draft.
+- [x] Implementasikan `POST /api/ai/parse-activity`.
+- [x] Ambil reference date/time dari server saat request diterima.
+- [x] Ambil timezone akun dari preferences; jangan mempercayai timezone sembarang dari client.
+- [x] Simpan interaction dan status processing.
+- [x] Panggil provider adapter.
+- [x] Validasi, normalisasi, dan simpan draft items.
+- [x] Implementasikan clarification state dengan batas putaran.
+- [x] Implementasikan update/delete draft item.
+- [x] Periksa konflik awal melalui Scheduling Engine.
+- [x] Implementasikan konfirmasi berdasarkan draft ID milik user.
+- [x] Saat konfirmasi, baca ulang draft dari database dan validasi ulang.
+- [x] Simpan task/template/occurrence/reminder dalam satu transaksi atomik.
+- [x] Ubah status interaction menjadi confirmed hanya ketika transaksi berhasil.
+- [x] Pertahankan draft ketika penyimpanan gagal.
+- [x] Implementasikan expiry draft.
 
 ### Frontend AI
 
-- [ ] Buat AI composer dari Dashboard dan halaman AI Assistant.
-- [ ] Buat processing skeleton.
-- [ ] Buat clarification screen dengan satu pertanyaan utama pada satu waktu.
-- [ ] Buat draft preview dengan edit/remove per item.
-- [ ] Pisahkan kategori, priority, flexibility, dan occurrence status.
-- [ ] Tampilkan waktu kosong sebagai `Belum dijadwalkan`.
-- [ ] Buat conflict review dengan detail nama aktivitas, tanggal, dan jam benturan.
-- [ ] Sediakan `Ubah waktu`, `Simpan tanpa jadwal`, dan `Minta rekomendasi penyesuaian`.
-- [ ] Buat batch confirmation.
-- [ ] Buat save success dan save failure state.
-- [ ] Pertahankan raw input dan draft ketika provider/API gagal.
+- [x] Buat AI composer dari Dashboard dan halaman AI Assistant.
+- [x] Buat processing skeleton.
+- [x] Buat clarification screen dengan satu pertanyaan utama pada satu waktu.
+- [x] Buat draft preview dengan edit/remove per item.
+- [x] Pisahkan kategori, priority, flexibility, dan occurrence status.
+- [x] Tampilkan waktu kosong sebagai `Belum dijadwalkan`.
+- [x] Buat conflict review dengan detail nama aktivitas, tanggal, dan jam benturan.
+- [x] Sediakan `Ubah waktu`, `Simpan tanpa jadwal`, dan `Minta rekomendasi penyesuaian`.
+- [x] Buat batch confirmation.
+- [x] Buat save success dan save failure state.
+- [x] Pertahankan raw input dan draft ketika provider/API gagal.
 
 ### Testing
 
-- [ ] Dataset uji bahasa Indonesia: tanggal relatif/absolut, jam, durasi, recurrence, multi-activity, typo, dan input ambigu.
-- [ ] Test AI tidak mengisi jam yang tidak disebutkan tanpa instruksi penjadwalan.
-- [ ] Test schema output invalid tidak pernah tersimpan.
-- [ ] Test klarifikasi tidak menanyakan field opsional yang memiliki default aman.
-- [ ] Test draft milik user lain tidak dapat diakses.
-- [ ] Test confirmation idempotent dan tidak menggandakan task/occurrence.
-- [ ] Test batch atomic: kegagalan satu item tidak menghasilkan partial save.
-- [ ] Test AI provider timeout/failure mempertahankan draft/input.
+- [x] Dataset uji bahasa Indonesia: tanggal relatif/absolut, jam, durasi, recurrence, multi-activity, typo, dan input ambigu.
+- [x] Test AI tidak mengisi jam yang tidak disebutkan tanpa instruksi penjadwalan.
+- [x] Test schema output invalid tidak pernah tersimpan.
+- [x] Test klarifikasi tidak menanyakan field opsional yang memiliki default aman.
+- [x] Test draft milik user lain tidak dapat diakses.
+- [x] Test confirmation idempotent dan tidak menggandakan task/occurrence.
+- [x] Test batch atomic: kegagalan satu item tidak menghasilkan partial save.
+- [x] Test AI provider timeout/failure mempertahankan draft/input.
 
 ### Output
 
