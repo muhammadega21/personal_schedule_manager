@@ -8,6 +8,20 @@
   font-family: Geist, Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --color-canvas: #f4f6f5;
+  --color-paper: #ffffff;
+  --color-soft-slate: #edf1ef;
+  --color-ink: #202825;
+  --color-muted: #68746f;
+  --color-border: #dde4e0;
+  --color-juniper: #3e776b;
+  --color-juniper-deep: #315f56;
+  --color-wash: #e8f1ee;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --space-page: 24px;
+  --space-card: 24px;
 }
 
 * {
@@ -25,4 +39,27 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-juniper);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --space-page: 16px;
+    --space-card: 16px;
+  }
 }

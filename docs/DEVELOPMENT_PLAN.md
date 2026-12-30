@@ -192,19 +192,19 @@ Controller hanya menangani HTTP dan pemetaan response. Business rules berada pad
 
 Keputusan ini belum sepenuhnya ditentukan dalam dokumen sumber. Catat jawaban final pada `docs/DECISIONS.md` atau ADR terpisah.
 
-| ID     | Keputusan                     | Rekomendasi awal                                                                                | Batas waktu        |
-| ------ | ----------------------------- | ----------------------------------------------------------------------------------------------- | ------------------ |
-| DEC-01 | JavaScript atau TypeScript    | TypeScript untuk frontend dan backend                                                           | Phase 0            |
-| DEC-02 | Package manager dan workspace | npm; frontend/backend tetap folder terpisah                                                     | Phase 0            |
-| DEC-03 | Auth strategy                 | Secure HTTP-only cookie; pilih session server-side atau access/refresh cookie secara eksplisit  | Sebelum auth       |
-| DEC-04 | AI provider/model             | Provider belum ditetapkan; gunakan adapter agar bisa diganti                                    | Sebelum Phase 5    |
-| DEC-05 | AI data retention             | Retensi raw input dan draft ditetapkan; hindari menyimpan data melebihi kebutuhan               | Sebelum AI rilis   |
-| DEC-06 | Reminder policy               | Maksimal 3 push otomatis: -15 menit, saat mulai, +5 menit; +15 menit berupa in-app confirmation | Sebelum Phase 7    |
-| DEC-07 | Recurrence generation horizon | Mulai dari 30 hari ke depan sebagai konfigurasi awal, bukan angka hard-coded                    | Phase 3            |
-| DEC-08 | Reschedule search window      | Tetapkan apakah pencarian hari yang sama dapat meluas ke beberapa hari berikutnya               | Sebelum Phase 6    |
-| DEC-09 | AI batch behavior             | Konfirmasi batch atomik; gagal satu item berarti tidak ada penyimpanan parsial                  | Sebelum Phase 5    |
-| DEC-10 | Initial launch audience       | Penggunaan pribadi terlebih dahulu; data tetap terisolasi per akun                              | Phase 0            |
-| DEC-11 | Hosting/domain                | Belum ditetapkan; pilih setelah kebutuhan background worker dan PostgreSQL dipastikan           | Sebelum deployment |
+| ID     | Keputusan                     | Rekomendasi awal                                                                                    | Batas waktu        |
+| ------ | ----------------------------- | --------------------------------------------------------------------------------------------------- | ------------------ |
+| DEC-01 | JavaScript atau TypeScript    | TypeScript untuk frontend dan backend                                                               | Phase 0            |
+| DEC-02 | Package manager dan workspace | npm; frontend/backend tetap folder terpisah                                                         | Phase 0            |
+| DEC-03 | Auth strategy                 | Secure HTTP-only cookie; pilih session server-side atau access/refresh cookie secara eksplisit      | Sebelum auth       |
+| DEC-04 | AI provider/model             | Provider belum ditetapkan; gunakan adapter agar bisa diganti                                        | Sebelum Phase 5    |
+| DEC-05 | AI data retention             | Retensi raw input dan draft ditetapkan; hindari menyimpan data melebihi kebutuhan                   | Sebelum AI rilis   |
+| DEC-06 | Reminder policy               | Maksimal 3 push otomatis: -15 menit, saat mulai, +5 menit; +15 menit berupa in-app confirmation     | Sebelum Phase 7    |
+| DEC-07 | Recurrence generation horizon | Mulai dari 30 hari ke depan sebagai konfigurasi awal, bukan angka hard-coded                        | Phase 3            |
+| DEC-08 | Reschedule search window      | Tetapkan apakah pencarian hari yang sama dapat meluas ke beberapa hari berikutnya                   | Sebelum Phase 6    |
+| DEC-09 | AI batch behavior             | Konfirmasi batch atomik; gagal satu item berarti tidak ada penyimpanan parsial                      | Sebelum Phase 5    |
+| DEC-10 | Initial launch audience       | Penggunaan pribadi terlebih dahulu; data tetap terisolasi per akun                                  | Phase 0            |
+| DEC-11 | Hosting/domain                | Belum ditetapkan; pilih setelah kebutuhan background worker dan PostgreSQL dipastikan               | Sebelum deployment |
 | DEC-12 | Local development setup       | PostgreSQL lokal terpasang pada mesin development; frontend/backend/worker dijalankan secara native | Phase 1            |
 
 Tidak semua keputusan perlu diselesaikan pada hari pertama. Namun, keputusan yang menjadi prasyarat sebuah fase harus sudah terkunci sebelum fase tersebut dimulai.
@@ -348,39 +348,39 @@ Estimasi keseluruhan tetap sekitar 10–16 minggu part-time, tergantung waktu be
 
 ### Database
 
-- [ ] Implementasikan enum: priority, flexibility, task status, template status, occurrence status, activity event, AI interaction status, proposal status, reminder type/status, dan enum lain sesuai Database Design.
-- [ ] Implementasikan tabel users dan user_preferences.
-- [ ] Implementasikan categories dan tasks.
-- [ ] Implementasikan schedule_templates dan template_days.
-- [ ] Implementasikan schedule_occurrences dan activity_logs.
-- [ ] Implementasikan AI interactions/draft items.
-- [ ] Implementasikan reschedule proposals/items dan schedule_history.
-- [ ] Implementasikan reminders dan notification_subscriptions.
-- [ ] Tambahkan foreign key, unique constraints, check constraints, dan index.
-- [ ] Tambahkan `origin_key` untuk idempotensi occurrence.
-- [ ] Tambahkan `version` pada occurrence untuk optimistic concurrency.
-- [ ] Buat migration awal dan jalankan pada database kosong.
-- [ ] Buat seed kategori default yang idempotent.
+- [x] Implementasikan enum: priority, flexibility, task status, template status, occurrence status, activity event, AI interaction status, proposal status, reminder type/status, dan enum lain sesuai Database Design.
+- [x] Implementasikan tabel users dan user_preferences.
+- [x] Implementasikan categories dan tasks.
+- [x] Implementasikan schedule_templates dan template_days.
+- [x] Implementasikan schedule_occurrences dan activity_logs.
+- [x] Implementasikan AI interactions/draft items.
+- [x] Implementasikan reschedule proposals/items dan schedule_history.
+- [x] Implementasikan reminders dan notification_subscriptions.
+- [x] Tambahkan foreign key, unique constraints, check constraints, dan index.
+- [x] Tambahkan `origin_key` untuk idempotensi occurrence.
+- [x] Tambahkan `version` pada occurrence untuk optimistic concurrency.
+- [x] Buat migration awal dan jalankan pada database kosong.
+- [x] Buat seed kategori default yang idempotent.
 
 ### Authentication
 
-- [ ] Implementasikan register.
-- [ ] Normalisasi email dan enforce unique email.
-- [ ] Hash password dengan algoritma yang dipilih.
-- [ ] Implementasikan login dan logout.
-- [ ] Implementasikan session/cookie sesuai DEC-03.
-- [ ] Buat auth middleware.
-- [ ] Buat endpoint `GET /api/me`.
-- [ ] Terapkan user ownership pada semua query privat.
-- [ ] Tambahkan rate limit pada endpoint autentikasi.
+- [x] Implementasikan register.
+- [x] Normalisasi email dan enforce unique email.
+- [x] Hash password dengan Argon2.
+- [x] Implementasikan login dan logout.
+- [x] Implementasikan session/cookie sesuai DEC-03.
+- [x] Buat auth middleware.
+- [x] Buat endpoint `GET /api/me`.
+- [x] Terapkan user ownership pada semua query privat yang telah ada.
+- [x] Tambahkan rate limit pada endpoint autentikasi.
 
 ### Preferences
 
-- [ ] Buat pembacaan dan perubahan preferensi pengguna.
-- [ ] Validasi timezone menggunakan daftar IANA/timezone library yang sesuai.
-- [ ] Validasi active start/end, active days, dan buffer minutes.
-- [ ] Sediakan default timezone `Asia/Jakarta`.
-- [ ] Buat UI onboarding/settings minimum untuk menyimpan preferensi.
+- [x] Buat pembacaan dan perubahan preferensi pengguna.
+- [x] Validasi timezone menggunakan daftar IANA yang didukung runtime.
+- [x] Validasi active start/end, active days, dan buffer minutes.
+- [x] Sediakan default timezone `Asia/Jakarta`.
+- [x] Buat UI onboarding/settings minimum untuk menyimpan preferensi.
 
 ### Output
 

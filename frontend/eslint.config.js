@@ -13,6 +13,7 @@ export default [
       globals: {
         document: "readonly",
         fetch: "readonly",
+        window: "readonly",
         RequestInit: "readonly",
         Response: "readonly"
       }

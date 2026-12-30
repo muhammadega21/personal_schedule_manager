@@ -1,6 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppShell } from "../layouts/AppShell";
+import { AuthPage } from "../pages/AuthPage";
+import { PreferencesPage } from "../pages/PreferencesPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -16,13 +18,15 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
           <Route element={<AppShell />}>
             <Route path="/" element={<DashboardPlaceholder />} />
             <Route path="/calendar" element={<PagePlaceholder title="Kalender" />} />
             <Route path="/activities" element={<PagePlaceholder title="Aktivitas" />} />
             <Route path="/templates" element={<PagePlaceholder title="Template jadwal" />} />
             <Route path="/ai" element={<PagePlaceholder title="AI Assistant" />} />
-            <Route path="/settings" element={<PagePlaceholder title="Pengaturan" />} />
+            <Route path="/settings" element={<PreferencesPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

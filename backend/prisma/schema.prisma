@@ -1,0 +1,345 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskPriority {
+  critical
+  important
+  normal
+  optional
+}
+
+enum ScheduleFlexibility {
+  fixed
+  flexible
+}
+
+enum TaskStatus {
+  active
+  archived
+}
+
+enum TemplateStatus {
+  active
+  paused
+  archived
+}
+
+enum OccurrenceStatus {
+  scheduled
+  in_progress
+  completed
+  postponed
+  skipped
+}
+
+enum ActivityEvent {
+  started
+  completed
+  postponed
+  skipped
+  resumed
+}
+
+enum AIInteractionStatus {
+  processing
+  needs_clarification
+  draft
+  confirmed
+  cancelled
+  failed
+  expired
+}
+
+enum ProposalStatus {
+  pending
+  approved
+  rejected
+  expired
+}
+
+enum ReminderType {
+  before_start
+  at_start
+  after_start
+  in_app_confirmation
+}
+
+enum ReminderStatus {
+  pending
+  sent
+  failed
+  cancelled
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  preferences UserPreference?
+  categories  Category[]
+  tasks       Task[]
+  sessions    Session[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @db.VarChar(255)
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model UserPreference {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @unique @map("user_id") @db.Uuid
+  timezone      String   @default("Asia/Jakarta") @db.VarChar(64)
+  activeStart   DateTime @default(dbgenerated("'07:00:00'::time")) @map("active_start") @db.Time(6)
+  activeEnd     DateTime @default(dbgenerated("'22:00:00'::time")) @map("active_end") @db.Time(6)
+  activeDays    Int[]    @default([1, 2, 3, 4, 5]) @map("active_days")
+  bufferMinutes Int      @default(15) @map("buffer_minutes")
+  reminderSettings Json     @default("{\"before\":true,\"atStart\":true,\"after5\":true,\"inApp15\":true}") @map("reminder_settings") @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
+
+model Category {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.VarChar(80)
+  color     String   @db.VarChar(7)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks Task[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("categories")
+}
+
+model Task {
+  id                       String             @id @default(uuid()) @db.Uuid
+  userId                   String             @map("user_id") @db.Uuid
+  categoryId               String?            @map("category_id") @db.Uuid
+  title                    String             @db.VarChar(180)
+  notes                    String?
+  priority                 TaskPriority       @default(normal)
+  flexibility              ScheduleFlexibility @default(flexible)
+  estimatedDurationMinutes Int?               @map("estimated_duration_minutes")
+  deadline                 DateTime?          @db.Date
+  status                   TaskStatus         @default(active)
+  createdAt                DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  templates ScheduleTemplate[]
+  occurrences ScheduleOccurrence[]
+
+  @@index([userId, status])
+  @@index([categoryId])
+  @@map("tasks")
+}
+
+model ScheduleTemplate {
+  id            String         @id @default(uuid()) @db.Uuid
+  userId        String         @map("user_id") @db.Uuid
+  taskId        String         @map("task_id") @db.Uuid
+  timezone      String         @default("Asia/Jakarta") @db.VarChar(64)
+  localStartTime DateTime       @map("local_start_time") @db.Time(6)
+  localEndTime   DateTime       @map("local_end_time") @db.Time(6)
+  startsOn       DateTime       @map("starts_on") @db.Date
+  endsOn         DateTime?      @map("ends_on") @db.Date
+  status         TemplateStatus @default(active)
+  durationMinutes Int           @map("duration_minutes")
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  days  TemplateDay[]
+  occurrences ScheduleOccurrence[]
+
+  @@index([userId, status])
+  @@index([taskId])
+  @@map("schedule_templates")
+}
+
+model TemplateDay {
+  id         String @id @default(uuid()) @db.Uuid
+  templateId String @map("template_id") @db.Uuid
+  isoWeekday Int    @map("iso_weekday")
+
+  template ScheduleTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, isoWeekday])
+  @@map("template_days")
+}
+
+model ScheduleOccurrence {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  taskId         String           @map("task_id") @db.Uuid
+  templateId     String?          @map("template_id") @db.Uuid
+  scheduleDate   DateTime         @map("schedule_date") @db.Date
+  plannedStartAt DateTime         @map("planned_start_at") @db.Timestamptz(6)
+  plannedEndAt   DateTime         @map("planned_end_at") @db.Timestamptz(6)
+  status         OccurrenceStatus @default(scheduled)
+  originKey      String           @map("origin_key") @db.VarChar(255)
+  version        Int              @default(1)
+  lockedAt       DateTime?        @map("locked_at") @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  template ScheduleTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  logs ActivityLog[]
+  reminders Reminder[]
+  proposalItems RescheduleProposalItem[]
+
+  @@unique([userId, originKey])
+  @@index([userId, scheduleDate, status])
+  @@index([taskId])
+  @@map("schedule_occurrences")
+}
+
+model ActivityLog {
+  id            String        @id @default(uuid()) @db.Uuid
+  occurrenceId  String        @map("occurrence_id") @db.Uuid
+  event         ActivityEvent
+  actualStartAt DateTime?      @map("actual_start_at") @db.Timestamptz(6)
+  actualEndAt   DateTime?      @map("actual_end_at") @db.Timestamptz(6)
+  notes         String?
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  occurrence ScheduleOccurrence @relation(fields: [occurrenceId], references: [id], onDelete: Cascade)
+
+  @@index([occurrenceId, createdAt])
+  @@map("activity_logs")
+}
+
+model AIInteraction {
+  id        String              @id @default(uuid()) @db.Uuid
+  userId    String              @map("user_id") @db.Uuid
+  rawInput  String              @map("raw_input")
+  parsedOutput Json?            @map("parsed_output") @db.JsonB
+  status    AIInteractionStatus @default(processing)
+  expiresAt DateTime            @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  draftItems AIDraftItem[]
+
+  @@index([userId, status])
+  @@map("ai_interactions")
+}
+
+model AIDraftItem {
+  id          String @id @default(uuid()) @db.Uuid
+  interactionId String @map("interaction_id") @db.Uuid
+  payload     Json @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  interaction AIInteraction @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+
+  @@index([interactionId])
+  @@map("ai_draft_items")
+}
+
+model RescheduleProposal {
+  id           String         @id @default(uuid()) @db.Uuid
+  userId       String         @map("user_id") @db.Uuid
+  triggerReason String        @map("trigger_reason")
+  status       ProposalStatus @default(pending)
+  expiresAt    DateTime       @map("expires_at") @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  items RescheduleProposalItem[]
+
+  @@index([userId, status])
+  @@map("reschedule_proposals")
+}
+
+model RescheduleProposalItem {
+  id           String @id @default(uuid()) @db.Uuid
+  proposalId   String @map("proposal_id") @db.Uuid
+  occurrenceId String @map("occurrence_id") @db.Uuid
+  oldStartAt   DateTime @map("old_start_at") @db.Timestamptz(6)
+  oldEndAt     DateTime @map("old_end_at") @db.Timestamptz(6)
+  newStartAt   DateTime @map("new_start_at") @db.Timestamptz(6)
+  newEndAt     DateTime @map("new_end_at") @db.Timestamptz(6)
+  expectedVersion Int @map("expected_version")
+  reason       String
+
+  proposal RescheduleProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  occurrence ScheduleOccurrence @relation(fields: [occurrenceId], references: [id], onDelete: Cascade)
+
+  @@unique([proposalId, occurrenceId])
+  @@map("reschedule_proposal_items")
+}
+
+model ScheduleHistory {
+  id          String @id @default(uuid()) @db.Uuid
+  occurrenceId String @map("occurrence_id") @db.Uuid
+  changedBy   String @map("changed_by") @db.Uuid
+  reason      String
+  oldValues   Json @map("old_values") @db.JsonB
+  newValues   Json @map("new_values") @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([occurrenceId, createdAt])
+  @@map("schedule_history")
+}
+
+model Reminder {
+  id           String         @id @default(uuid()) @db.Uuid
+  occurrenceId String         @map("occurrence_id") @db.Uuid
+  scheduledAt  DateTime       @map("scheduled_at") @db.Timestamptz(6)
+  reminderType ReminderType   @map("reminder_type")
+  status       ReminderStatus @default(pending)
+  dedupeKey    String         @map("dedupe_key") @db.VarChar(255)
+  sentAt       DateTime?      @map("sent_at") @db.Timestamptz(6)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  occurrence ScheduleOccurrence @relation(fields: [occurrenceId], references: [id], onDelete: Cascade)
+
+  @@unique([occurrenceId, dedupeKey])
+  @@index([status, scheduledAt])
+  @@map("reminders")
+}
+
+model NotificationSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("notification_subscriptions")
+}
