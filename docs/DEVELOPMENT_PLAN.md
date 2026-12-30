@@ -510,14 +510,14 @@ Kalender harian dan mingguan menampilkan jadwal aktual; sistem dapat memeriksa k
 
 ### Persiapan AI
 
-- [ ] Finalisasi `docs/AI_SPEC.md`.
-- [ ] Pilih provider/model sesuai keputusan DEC-04.
+- [x] Finalisasi `docs/AI_SPEC.md`.
+- [x] Pilih provider/model sesuai keputusan DEC-04. Gemini, lewat adapter; model dari env.
 - [ ] Buat provider adapter/interface agar provider dapat diganti.
 - [ ] Simpan API key di environment/secrets, bukan frontend.
 - [ ] Buat prompt dengan batasan: jangan mengarang tanggal/jam/durasi; gunakan null untuk informasi yang tidak diketahui.
-- [ ] Tentukan structured output schema.
+- [x] Tentukan structured output schema.
 - [ ] Validasi output provider dengan Zod.
-- [ ] Tetapkan timeout, retry terbatas, dan rate limit.
+- [x] Tetapkan timeout, retry terbatas, dan rate limit.
 
 ### Backend AI Interaction
 
