@@ -149,13 +149,14 @@ model Task {
   flexibility              ScheduleFlexibility @default(flexible)
   estimatedDurationMinutes Int?               @map("estimated_duration_minutes")
   deadline                 DateTime?          @db.Date
-  status                   TaskStatus         @default(active)
-  createdAt                DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  status                   TaskStatus          @default(active)
+  archivedAt               DateTime?           @map("archived_at") @db.Timestamptz(6)
+  createdAt                DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  templates ScheduleTemplate[]
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category?            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  templates   ScheduleTemplate[]
   occurrences ScheduleOccurrence[]
 
   @@index([userId, status])
@@ -172,9 +173,10 @@ model ScheduleTemplate {
   localEndTime   DateTime       @map("local_end_time") @db.Time(6)
   startsOn       DateTime       @map("starts_on") @db.Date
   endsOn         DateTime?      @map("ends_on") @db.Date
-  status         TemplateStatus @default(active)
-  durationMinutes Int           @map("duration_minutes")
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  status          TemplateStatus @default(active)
+  durationMinutes Int            @map("duration_minutes")
+  generatedUntil  DateTime?      @map("generated_until") @db.Date
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   task  Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
@@ -202,10 +204,14 @@ model ScheduleOccurrence {
   userId         String           @map("user_id") @db.Uuid
   taskId         String           @map("task_id") @db.Uuid
   templateId     String?          @map("template_id") @db.Uuid
-  scheduleDate   DateTime         @map("schedule_date") @db.Date
-  plannedStartAt DateTime         @map("planned_start_at") @db.Timestamptz(6)
-  plannedEndAt   DateTime         @map("planned_end_at") @db.Timestamptz(6)
-  status         OccurrenceStatus @default(scheduled)
+  scheduleDate    DateTime            @map("schedule_date") @db.Date
+  timezone        String              @default("Asia/Jakarta") @db.VarChar(64)
+  plannedStartAt  DateTime            @map("planned_start_at") @db.Timestamptz(6)
+  plannedEndAt    DateTime            @map("planned_end_at") @db.Timestamptz(6)
+  durationMinutes Int                 @default(60) @map("duration_minutes")
+  priority        TaskPriority        @default(normal)
+  flexibility     ScheduleFlexibility @default(flexible)
+  status          OccurrenceStatus    @default(scheduled)
   originKey      String           @map("origin_key") @db.VarChar(255)
   version        Int              @default(1)
   lockedAt       DateTime?        @map("locked_at") @db.Timestamptz(6)

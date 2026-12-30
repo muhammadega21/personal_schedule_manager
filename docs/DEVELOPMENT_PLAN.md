@@ -404,38 +404,38 @@ Estimasi keseluruhan tetap sekitar 10–16 minggu part-time, tergantung waktu be
 
 ### Backend
 
-- [ ] CRUD categories (buat, edit, hapus dengan pemeriksaan dependency).
-- [ ] CRUD tasks.
-- [ ] Archive/restore task sesuai kebutuhan UX.
-- [ ] Validasi title, priority, flexibility, estimated duration, deadline, dan category ownership.
-- [ ] Implementasikan filter task berdasarkan search, category, priority, flexibility, dan status.
-- [ ] CRUD schedule templates.
-- [ ] Implementasikan weekly recurrence berdasarkan ISO weekday (1=Senin sampai 7=Minggu).
-- [ ] Validasi `starts_on`, `ends_on`, jam lokal, durasi, dan minimal satu repeat day.
-- [ ] Buat recurring occurrence generator dengan horizon konfigurasi awal (rekomendasi 30 hari).
-- [ ] Gunakan `origin_key` dan unique constraint agar generator aman dijalankan ulang.
-- [ ] Pastikan perubahan/pause template tidak menghapus occurrence historis.
-- [ ] Tetapkan aturan untuk occurrence mendatang yang belum dimulai ketika template diubah.
+- [x] CRUD categories (buat, edit, hapus dengan pemeriksaan dependency).
+- [x] CRUD tasks.
+- [x] Archive/restore task sesuai kebutuhan UX.
+- [x] Validasi title, priority, flexibility, estimated duration, deadline, dan category ownership.
+- [x] Implementasikan filter task berdasarkan search, category, priority, flexibility, dan status.
+- [x] CRUD schedule templates.
+- [x] Implementasikan weekly recurrence berdasarkan ISO weekday (1=Senin sampai 7=Minggu).
+- [x] Validasi `starts_on`, `ends_on`, jam lokal, durasi, dan minimal satu repeat day.
+- [x] Buat recurring occurrence generator dengan horizon konfigurasi awal (rekomendasi 30 hari).
+- [x] Gunakan `origin_key` dan unique constraint agar generator aman dijalankan ulang.
+- [x] Pastikan perubahan/pause template tidak menghapus occurrence historis.
+- [x] Tetapkan aturan untuk occurrence mendatang yang belum dimulai ketika template diubah.
 
 ### Frontend
 
-- [ ] Buat My Activities list.
-- [ ] Buat search dan filter.
-- [ ] Buat Activity Form: title, category, priority, flexibility, duration, deadline, notes.
-- [ ] Buat pilihan `Jadwalkan sekarang` atau `Simpan tanpa waktu`.
-- [ ] Buat Activity Detail: definisi aktivitas, jadwal mendatang, riwayat aktual.
-- [ ] Buat Schedule Templates list.
-- [ ] Buat Template Editor dengan repeat day chips, jam, durasi, rentang tanggal, status, dan preview occurrence.
-- [ ] Pastikan label dan kontrol sesuai format Indonesia/24 jam.
+- [x] Buat My Activities list.
+- [x] Buat search dan filter.
+- [x] Buat Activity Form: title, category, priority, flexibility, duration, deadline, notes.
+- [x] Buat pilihan `Jadwalkan sekarang` atau `Simpan tanpa waktu`.
+- [x] Buat Activity Detail: definisi aktivitas, jadwal mendatang, riwayat aktual.
+- [x] Buat Schedule Templates list.
+- [x] Buat Template Editor dengan repeat day chips, jam, durasi, rentang tanggal, status, dan preview occurrence.
+- [x] Pastikan label dan kontrol sesuai format Indonesia/24 jam.
 
 ### Testing
 
-- [ ] Unit test validasi task.
-- [ ] Integration test CRUD dan ownership.
-- [ ] Test kategori yang masih dipakai tidak terhapus secara cascade.
-- [ ] Test recurrence hari yang dipilih.
-- [ ] Test generator dijalankan dua kali tanpa occurrence duplikat.
-- [ ] Test pause/edit template menjaga riwayat.
+- [x] Unit test validasi task.
+- [x] Integration test CRUD dan ownership.
+- [x] Test kategori yang masih dipakai tidak terhapus secara cascade.
+- [x] Test recurrence hari yang dipilih.
+- [x] Test generator dijalankan dua kali tanpa occurrence duplikat.
+- [x] Test pause/edit template menjaga riwayat.
 
 ### Output
 
@@ -457,39 +457,39 @@ Pengguna dapat mengelola aktivitas satu kali dan aktivitas berulang secara manua
 
 ### Scheduling Engine
 
-- [ ] Buat domain function murni untuk overlap detection.
-- [ ] Buat time interval utilities dengan timezone-aware conversion.
-- [ ] Buat active window calculation per hari.
-- [ ] Buat occupied intervals berdasarkan occurrence aktif.
-- [ ] Perlakukan Fixed, Completed, dan In Progress sebagai occurrence yang tidak boleh dipindah oleh engine.
-- [ ] Implementasikan buffer time.
-- [ ] Implementasikan slot search dalam search window yang ditentukan.
-- [ ] Implementasikan hard constraints sebelum soft scoring.
-- [ ] Implementasikan rule-based scoring awal.
-- [ ] Kembalikan kandidat slot beserta alasan dan `no_valid_slot` bila tidak ada slot.
-- [ ] Buat test untuk batas interval (mis. satu event berakhir tepat saat event lain mulai), durasi, active hours, deadline, dan buffer.
+- [x] Buat domain function murni untuk overlap detection.
+- [x] Buat time interval utilities dengan timezone-aware conversion.
+- [x] Buat active window calculation per hari.
+- [x] Buat occupied intervals berdasarkan occurrence aktif.
+- [x] Perlakukan Fixed, Completed, dan In Progress sebagai occurrence yang tidak boleh dipindah oleh engine.
+- [x] Implementasikan buffer time.
+- [x] Implementasikan slot search dalam search window yang ditentukan.
+- [x] Implementasikan hard constraints sebelum soft scoring.
+- [x] Implementasikan rule-based scoring awal.
+- [x] Kembalikan kandidat slot beserta alasan dan `no_valid_slot` bila tidak ada slot.
+- [x] Buat test untuk batas interval (mis. satu event berakhir tepat saat event lain mulai), durasi, active hours, deadline, dan buffer.
 
 ### Calendar API dan UI
 
-- [ ] Implementasikan endpoint daily schedule.
-- [ ] Implementasikan endpoint weekly schedule.
-- [ ] Pastikan query hanya mengambil occurrence pada rentang tanggal yang relevan.
-- [ ] Buat Day View sebagai kalender utama.
-- [ ] Buat Week View dengan kolom yang tetap terbaca pada desktop.
-- [ ] Buat selected event detail.
-- [ ] Tampilkan Fixed/Flexible, priority, status, dan conflict marker dengan ikon/teks, bukan warna saja.
-- [ ] Tampilkan unscheduled activities terpisah dari time grid.
-- [ ] Buat empty/loading/error states.
-- [ ] Buat responsive mobile: date strip + agenda harian untuk Week View.
+- [x] Implementasikan endpoint daily schedule.
+- [x] Implementasikan endpoint weekly schedule.
+- [x] Pastikan query hanya mengambil occurrence pada rentang tanggal yang relevan.
+- [x] Buat Day View sebagai kalender utama.
+- [x] Buat Week View dengan kolom yang tetap terbaca pada desktop.
+- [x] Buat selected event detail.
+- [x] Tampilkan Fixed/Flexible, priority, status, dan conflict marker dengan ikon/teks, bukan warna saja.
+- [x] Tampilkan unscheduled activities terpisah dari time grid.
+- [x] Buat empty/loading/error states.
+- [x] Buat responsive mobile: date strip + agenda harian untuk Week View.
 
 ### Testing
 
-- [ ] Test overlap detection untuk interval yang bertumpuk.
-- [ ] Test interval yang bersentuhan tetapi tidak overlap.
-- [ ] Test timezone Asia/Jakarta dan tanggal lintas tengah malam bila didukung.
-- [ ] Test fixed event tidak dapat digeser.
-- [ ] Test aktivitas di luar jam aktif sesuai pengecualian produk.
-- [ ] Test tidak ada slot yang valid.
+- [x] Test overlap detection untuk interval yang bertumpuk.
+- [x] Test interval yang bersentuhan tetapi tidak overlap.
+- [x] Test timezone Asia/Jakarta dan tanggal lintas tengah malam bila didukung.
+- [x] Test fixed event tidak dapat digeser.
+- [x] Test aktivitas di luar jam aktif sesuai pengecualian produk.
+- [x] Test tidak ada slot yang valid.
 
 ### Output
 

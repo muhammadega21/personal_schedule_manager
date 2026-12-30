@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { apiGet, apiPut } from "../lib/api-client";
+import { CategoriesManager } from "../features/categories/CategoriesManager";
 
 type Preferences = {
   timezone: string;
@@ -24,7 +25,19 @@ export function PreferencesPage() {
   useEffect(() => {
     apiGet<{ data: Preferences | null }>("/preferences")
       .then((result) => {
-        if (result.data) setPreferences(result.data);
+        if (result.data) {
+          setPreferences({
+            ...result.data,
+            activeStart:
+              result.data.activeStart.length > 5
+                ? result.data.activeStart.slice(11, 16)
+                : result.data.activeStart,
+            activeEnd:
+              result.data.activeEnd.length > 5
+                ? result.data.activeEnd.slice(11, 16)
+                : result.data.activeEnd
+          });
+        }
       })
       .catch(() => setMessage("Preferensi gagal dimuat."));
   }, []);
@@ -41,81 +54,94 @@ export function PreferencesPage() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-quiet bg-paper p-6">
-      <h1 className="text-2xl font-semibold text-ink">Preferensi jadwal</h1>
-      <div className="mt-6 grid gap-5 md:grid-cols-2">
-        <label className="text-sm text-ink">
-          Zona waktu
-          <input
-            value={preferences.timezone}
-            onChange={(event) => setPreferences({ ...preferences, timezone: event.target.value })}
-            className="mt-2 h-11 w-full rounded-lg border border-quiet px-3"
-          />
-        </label>
-        <label className="text-sm text-ink">
-          Buffer antaraktivitas (menit)
-          <input
-            type="number"
-            min={0}
-            max={60}
-            value={preferences.bufferMinutes}
-            onChange={(event) =>
-              setPreferences({ ...preferences, bufferMinutes: Number(event.target.value) })
-            }
-            className="mt-2 h-11 w-full rounded-lg border border-quiet px-3"
-          />
-        </label>
-        <label className="text-sm text-ink">
-          Jam mulai aktif
-          <input
-            type="time"
-            value={preferences.activeStart}
-            onChange={(event) => setPreferences({ ...preferences, activeStart: event.target.value })}
-            className="mt-2 h-11 w-full rounded-lg border border-quiet px-3"
-          />
-        </label>
-        <label className="text-sm text-ink">
-          Jam selesai aktif
-          <input
-            type="time"
-            value={preferences.activeEnd}
-            onChange={(event) => setPreferences({ ...preferences, activeEnd: event.target.value })}
-            className="mt-2 h-11 w-full rounded-lg border border-quiet px-3"
-          />
-        </label>
-      </div>
-      <div className="mt-5">
-        <p className="text-sm font-medium text-ink">Hari aktif</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"].map((day, index) => {
-            const isoWeekday = index + 1;
-            const active = preferences.activeDays.includes(isoWeekday);
-            return (
-              <button
-                type="button"
-                key={day}
-                onClick={() =>
-                  setPreferences({
-                    ...preferences,
-                    activeDays: active
-                      ? preferences.activeDays.filter((value) => value !== isoWeekday)
-                      : [...preferences.activeDays, isoWeekday]
-                  })
-                }
-                className={`h-11 rounded-lg border px-3 text-sm ${
-                  active ? "border-juniper bg-wash text-juniper" : "border-quiet bg-paper text-sage"
-                }`}
-              >
-                {day}
-              </button>
-            );
-          })}
+    <div className="space-y-6">
+      <form onSubmit={submit} className="rounded-2xl border border-quiet bg-paper p-5 lg:p-6">
+        <h1 className="text-2xl font-semibold text-ink">Preferensi jadwal</h1>
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <label className="text-sm font-medium text-ink">
+            Zona waktu
+            <input
+              value={preferences.timezone}
+              onChange={(event) => setPreferences({ ...preferences, timezone: event.target.value })}
+              className="mt-2 h-11 w-full rounded-xl border border-quiet px-3 font-normal"
+            />
+          </label>
+          <label className="text-sm font-medium text-ink">
+            Buffer antaraktivitas (menit)
+            <input
+              type="number"
+              min={0}
+              max={60}
+              value={preferences.bufferMinutes}
+              onChange={(event) =>
+                setPreferences({ ...preferences, bufferMinutes: Number(event.target.value) })
+              }
+              className="mt-2 h-11 w-full rounded-xl border border-quiet px-3 font-mono font-normal tabular-nums"
+            />
+          </label>
+          <label className="text-sm font-medium text-ink">
+            Jam mulai aktif
+            <input
+              type="time"
+              value={preferences.activeStart}
+              onChange={(event) =>
+                setPreferences({ ...preferences, activeStart: event.target.value })
+              }
+              className="mt-2 h-11 w-full rounded-xl border border-quiet px-3 font-mono font-normal tabular-nums"
+            />
+          </label>
+          <label className="text-sm font-medium text-ink">
+            Jam selesai aktif
+            <input
+              type="time"
+              value={preferences.activeEnd}
+              onChange={(event) =>
+                setPreferences({ ...preferences, activeEnd: event.target.value })
+              }
+              className="mt-2 h-11 w-full rounded-xl border border-quiet px-3 font-mono font-normal tabular-nums"
+            />
+          </label>
         </div>
-      </div>
-      {message && <p className="mt-4 text-sm text-sage">{message}</p>}
-      <button type="submit" className="mt-6 h-11 rounded-lg bg-juniper px-5 text-sm font-semibold text-white">
-        Simpan preferensi
-      </button>
-    </form>
+        <div className="mt-5">
+          <p className="text-sm font-medium text-ink">Hari aktif</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"].map((day, index) => {
+              const isoWeekday = index + 1;
+              const active = preferences.activeDays.includes(isoWeekday);
+              return (
+                <button
+                  type="button"
+                  key={day}
+                  onClick={() =>
+                    setPreferences({
+                      ...preferences,
+                      activeDays: active
+                        ? preferences.activeDays.filter((value) => value !== isoWeekday)
+                        : [...preferences.activeDays, isoWeekday]
+                    })
+                  }
+                  className={`h-11 rounded-xl border px-3 text-sm ${
+                    active
+                      ? "border-juniper bg-wash font-medium text-juniper"
+                      : "border-quiet bg-paper text-sage"
+                  }`}
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        {message && <p className="mt-4 text-sm text-sage">{message}</p>}
+        <button
+          type="submit"
+          className="mt-6 h-11 rounded-xl bg-juniper px-5 text-sm font-semibold text-white transition-colors hover:bg-juniper-deep"
+        >
+          Simpan preferensi
+        </button>
+      </form>
+
+      <CategoriesManager />
+    </div>
   );
 }
