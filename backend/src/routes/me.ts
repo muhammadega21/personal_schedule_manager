@@ -11,6 +11,8 @@ meRouter.get("/", requireAuth, async (request, response) => {
       id: true,
       name: true,
       email: true,
+      role: true,
+      status: true,
       preferences: true
     }
   });

@@ -63,6 +63,16 @@ enum DraftValidationState {
   conflict
 }
 
+enum UserRole {
+  admin
+  user
+}
+
+enum UserStatus {
+  active
+  inactive
+}
+
 enum ProposalStatus {
   pending
   approved
@@ -90,6 +100,8 @@ model User {
   name         String   @db.VarChar(120)
   email        String   @unique @db.VarChar(255)
   passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         UserRole @default(user)
+  status       UserStatus @default(active)
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 

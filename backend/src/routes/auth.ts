@@ -116,11 +116,14 @@ authRouter.post(
 
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email },
-      select: { id: true, name: true, email: true, passwordHash: true }
+      select: { id: true, name: true, email: true, passwordHash: true, status: true }
     });
     const valid = user ? await argon2.verify(user.passwordHash, parsed.data.password) : false;
     if (!user || !valid) {
       throw new AppError(401, "INVALID_CREDENTIALS", "Email atau password salah.");
+    }
+    if (user.status !== "active") {
+      throw new AppError(403, "ACCOUNT_INACTIVE", "Akun tidak aktif.");
     }
 
     await new Promise<void>((resolve, reject) => {

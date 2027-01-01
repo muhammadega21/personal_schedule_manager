@@ -7,20 +7,20 @@ import {
   Pencil,
   Plus,
   RotateCcw,
-  Search
+  Search,
 } from "lucide-react";
 import {
   CategoryChip,
   FlexibilityLabel,
   OccurrenceStatusBadge,
   PriorityBadge,
-  UsageBadge
+  UsageBadge,
 } from "../features/activities/components/ActivityBadges";
 import type {
   ApiResponse,
   Category,
   TaskDetail,
-  TaskSummary
+  TaskSummary,
 } from "../features/activities/types";
 import { ApiError, apiGet, apiPost } from "../lib/api-client";
 import {
@@ -31,7 +31,7 @@ import {
   formatTimeRangeFromIso,
   type ScheduleFlexibility,
   type TaskPriority,
-  type TaskStatus
+  type TaskStatus,
 } from "../lib/formatters";
 
 export function ActivitiesPage() {
@@ -46,7 +46,7 @@ export function ActivitiesPage() {
 
   const categoriesQuery = useQuery({
     queryKey: ["categories"],
-    queryFn: () => apiGet<ApiResponse<Category[]>>("/categories")
+    queryFn: () => apiGet<ApiResponse<Category[]>>("/categories"),
   });
 
   const queryParams = new URLSearchParams();
@@ -57,8 +57,14 @@ export function ActivitiesPage() {
   if (flexibility) queryParams.set("flexibility", flexibility);
 
   const tasksQuery = useQuery({
-    queryKey: ["tasks", { status, search: search.trim(), categoryId, priority, flexibility }],
-    queryFn: () => apiGet<ApiResponse<TaskSummary[], { total: number }>>(`/tasks?${queryParams.toString()}`)
+    queryKey: [
+      "tasks",
+      { status, search: search.trim(), categoryId, priority, flexibility },
+    ],
+    queryFn: () =>
+      apiGet<ApiResponse<TaskSummary[], { total: number }>>(
+        `/tasks?${queryParams.toString()}`,
+      ),
   });
 
   const tasks = tasksQuery.data?.data ?? [];
@@ -69,45 +75,61 @@ export function ActivitiesPage() {
 
   const detailQuery = useQuery({
     queryKey: ["task", effectiveSelectedId],
-    queryFn: () => apiGet<ApiResponse<TaskDetail>>(`/tasks/${effectiveSelectedId}`),
-    enabled: Boolean(effectiveSelectedId)
+    queryFn: () =>
+      apiGet<ApiResponse<TaskDetail>>(`/tasks/${effectiveSelectedId}`),
+    enabled: Boolean(effectiveSelectedId),
   });
 
   const archiveMutation = useMutation({
-    mutationFn: (id: string) => apiPost<ApiResponse<TaskDetail>>(`/tasks/${id}/archive`),
+    mutationFn: (id: string) =>
+      apiPost<ApiResponse<TaskDetail>>(`/tasks/${id}/archive`),
     onSuccess: () => {
       setActionError("");
       void queryClient.invalidateQueries({ queryKey: ["tasks"] });
       void queryClient.invalidateQueries({ queryKey: ["task"] });
     },
     onError: (error) => {
-      setActionError(error instanceof ApiError ? error.message : "Gagal mengarsipkan aktivitas.");
-    }
+      setActionError(
+        error instanceof ApiError
+          ? error.message
+          : "Gagal mengarsipkan aktivitas.",
+      );
+    },
   });
 
   const restoreMutation = useMutation({
-    mutationFn: (id: string) => apiPost<ApiResponse<TaskDetail>>(`/tasks/${id}/restore`),
+    mutationFn: (id: string) =>
+      apiPost<ApiResponse<TaskDetail>>(`/tasks/${id}/restore`),
     onSuccess: () => {
       setActionError("");
       void queryClient.invalidateQueries({ queryKey: ["tasks"] });
       void queryClient.invalidateQueries({ queryKey: ["task"] });
     },
     onError: (error) => {
-      setActionError(error instanceof ApiError ? error.message : "Gagal memulihkan aktivitas.");
-    }
+      setActionError(
+        error instanceof ApiError
+          ? error.message
+          : "Gagal memulihkan aktivitas.",
+      );
+    },
   });
 
   const categories = categoriesQuery.data?.data ?? [];
-  const hasActiveFilter = Boolean(search.trim() || categoryId || priority || flexibility);
+  const hasActiveFilter = Boolean(
+    search.trim() || categoryId || priority || flexibility,
+  );
   const selectedDetail = detailQuery.data?.data ?? null;
 
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[28px] font-semibold leading-tight text-ink">Aktivitas</h1>
+          <h1 className="text-[28px] font-semibold leading-tight text-ink">
+            Aktivitas
+          </h1>
           <p className="mt-1 text-sm text-sage">
-            Kelola definisi aktivitas yang dapat dijadwalkan satu kali atau berulang.
+            Kelola definisi aktivitas yang dapat dijadwalkan satu kali atau
+            berulang.
           </p>
         </div>
         <Link
@@ -122,8 +144,8 @@ export function ActivitiesPage() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="space-y-4 xl:col-span-8">
           <section className="rounded-2xl border border-quiet bg-paper p-3 lg:p-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <div className="relative flex-1">
+            <div className="flex flex-col gap-3 lg:items-center">
+              <div className="relative flex-1 lg:w-full">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-sage"
                   aria-hidden="true"
@@ -138,7 +160,7 @@ export function ActivitiesPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+              <div className="grid grid-cols-2 gap-2 lg:w-full sm:flex sm:flex-wrap sm:items-center">
                 <select
                   aria-label="Filter kategori"
                   value={categoryId}
@@ -156,7 +178,9 @@ export function ActivitiesPage() {
                 <select
                   aria-label="Filter prioritas"
                   value={priority}
-                  onChange={(event) => setPriority(event.target.value as "" | TaskPriority)}
+                  onChange={(event) =>
+                    setPriority(event.target.value as "" | TaskPriority)
+                  }
                   className="h-11 rounded-xl border border-quiet bg-paper px-3 text-sm text-ink"
                 >
                   <option value="">Semua prioritas</option>
@@ -171,7 +195,9 @@ export function ActivitiesPage() {
                   aria-label="Filter fleksibilitas"
                   value={flexibility}
                   onChange={(event) =>
-                    setFlexibility(event.target.value as "" | ScheduleFlexibility)
+                    setFlexibility(
+                      event.target.value as "" | ScheduleFlexibility,
+                    )
                   }
                   className="h-11 rounded-xl border border-quiet bg-paper px-3 text-sm text-ink"
                 >
@@ -193,7 +219,9 @@ export function ActivitiesPage() {
                       aria-selected={status === item}
                       onClick={() => setStatus(item)}
                       className={`flex-1 rounded-lg px-3 text-sm font-medium transition-colors sm:flex-initial ${
-                        status === item ? "bg-paper text-ink" : "text-sage hover:text-ink"
+                        status === item
+                          ? "bg-paper text-ink"
+                          : "text-sage hover:text-ink"
                       }`}
                     >
                       {item === "active" ? "Aktif" : "Arsip"}
@@ -206,9 +234,15 @@ export function ActivitiesPage() {
 
           <section className="overflow-hidden rounded-2xl border border-quiet bg-paper">
             {tasksQuery.isLoading ? (
-              <div className="space-y-3 p-5" aria-label="Memuat daftar aktivitas">
+              <div
+                className="space-y-3 p-5"
+                aria-label="Memuat daftar aktivitas"
+              >
                 {[1, 2, 3, 4].map((row) => (
-                  <div key={row} className="h-12 animate-pulse rounded-xl bg-soft-slate" />
+                  <div
+                    key={row}
+                    className="h-12 animate-pulse rounded-xl bg-soft-slate"
+                  />
                 ))}
               </div>
             ) : tasksQuery.isError ? (
@@ -308,7 +342,9 @@ export function ActivitiesPage() {
                               <PriorityBadge priority={task.priority} />
                             </td>
                             <td className="px-3 py-3.5">
-                              <FlexibilityLabel flexibility={task.flexibility} />
+                              <FlexibilityLabel
+                                flexibility={task.flexibility}
+                              />
                             </td>
                             <td className="px-3 py-3.5 font-mono text-xs text-ink tabular-nums">
                               {formatDuration(task.estimatedDurationMinutes)}
@@ -382,7 +418,8 @@ export function ActivitiesPage() {
 
             {!effectiveSelectedId ? (
               <p className="py-8 text-center text-sm text-sage">
-                Pilih satu aktivitas untuk melihat definisi, jadwal mendatang, dan riwayat aktual.
+                Pilih satu aktivitas untuk melihat definisi, jadwal mendatang,
+                dan riwayat aktual.
               </p>
             ) : detailQuery.isLoading ? (
               <div className="mt-4 space-y-3">
@@ -390,11 +427,15 @@ export function ActivitiesPage() {
                 <div className="h-20 animate-pulse rounded-xl bg-soft-slate" />
               </div>
             ) : detailQuery.isError || !selectedDetail ? (
-              <p className="py-6 text-sm text-danger">Detail aktivitas gagal dimuat.</p>
+              <p className="py-6 text-sm text-danger">
+                Detail aktivitas gagal dimuat.
+              </p>
             ) : (
               <div className="mt-5 space-y-6">
                 <section>
-                  <h2 className="text-sm font-semibold text-ink">Definisi Aktivitas</h2>
+                  <h2 className="text-sm font-semibold text-ink">
+                    Definisi Aktivitas
+                  </h2>
                   <div className="mt-3 space-y-4 rounded-xl bg-mist/70 p-4">
                     <div>
                       <p className="text-xs text-sage">Nama</p>
@@ -418,13 +459,17 @@ export function ActivitiesPage() {
                       <div>
                         <p className="text-xs text-sage">Fleksibilitas</p>
                         <div className="mt-1">
-                          <FlexibilityLabel flexibility={selectedDetail.flexibility} />
+                          <FlexibilityLabel
+                            flexibility={selectedDetail.flexibility}
+                          />
                         </div>
                       </div>
                       <div>
                         <p className="text-xs text-sage">Estimasi durasi</p>
                         <p className="mt-1 font-mono text-sm text-ink tabular-nums">
-                          {formatDuration(selectedDetail.estimatedDurationMinutes)}
+                          {formatDuration(
+                            selectedDetail.estimatedDurationMinutes,
+                          )}
                         </p>
                       </div>
                     </div>
@@ -458,7 +503,9 @@ export function ActivitiesPage() {
                       <button
                         type="button"
                         disabled={archiveMutation.isPending}
-                        onClick={() => archiveMutation.mutate(selectedDetail.id)}
+                        onClick={() =>
+                          archiveMutation.mutate(selectedDetail.id)
+                        }
                         className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-quiet bg-paper px-3 text-xs font-medium text-sage hover:bg-soft-slate hover:text-ink disabled:opacity-60"
                       >
                         <Archive className="h-3.5 w-3.5" aria-hidden="true" />
@@ -468,7 +515,9 @@ export function ActivitiesPage() {
                       <button
                         type="button"
                         disabled={restoreMutation.isPending}
-                        onClick={() => restoreMutation.mutate(selectedDetail.id)}
+                        onClick={() =>
+                          restoreMutation.mutate(selectedDetail.id)
+                        }
                         className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-juniper/30 bg-wash px-3 text-xs font-medium text-juniper hover:bg-wash/80 disabled:opacity-60"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -479,39 +528,48 @@ export function ActivitiesPage() {
                 </section>
 
                 <section>
-                  <h2 className="text-sm font-semibold text-ink">Jadwal Mendatang</h2>
+                  <h2 className="text-sm font-semibold text-ink">
+                    Jadwal Mendatang
+                  </h2>
                   {selectedDetail.upcomingOccurrences.length === 0 ? (
                     <div className="mt-3 rounded-xl border border-quiet p-4 text-sm text-sage">
-                      <p>Belum dijadwalkan — tambahkan jadwal satu kali atau template berulang.</p>
+                      <p>
+                        Belum dijadwalkan — tambahkan jadwal satu kali atau
+                        template berulang.
+                      </p>
                     </div>
                   ) : (
                     <ul className="mt-3 divide-y divide-quiet rounded-xl border border-quiet">
-                      {selectedDetail.upcomingOccurrences.slice(0, 5).map((occ) => (
-                        <li
-                          key={occ.id}
-                          className="flex items-center justify-between gap-2 px-3.5 py-2.5"
-                        >
-                          <div>
-                            <p className="font-mono text-xs font-medium text-ink tabular-nums">
-                              {formatDateId(occ.scheduleDate)}
-                            </p>
-                            <p className="font-mono text-xs text-sage tabular-nums">
-                              {formatTimeRangeFromIso(
-                                occ.plannedStartAt,
-                                occ.plannedEndAt,
-                                occ.timezone
-                              )}
-                            </p>
-                          </div>
-                          <OccurrenceStatusBadge status={occ.status} />
-                        </li>
-                      ))}
+                      {selectedDetail.upcomingOccurrences
+                        .slice(0, 5)
+                        .map((occ) => (
+                          <li
+                            key={occ.id}
+                            className="flex items-center justify-between gap-2 px-3.5 py-2.5"
+                          >
+                            <div>
+                              <p className="font-mono text-xs font-medium text-ink tabular-nums">
+                                {formatDateId(occ.scheduleDate)}
+                              </p>
+                              <p className="font-mono text-xs text-sage tabular-nums">
+                                {formatTimeRangeFromIso(
+                                  occ.plannedStartAt,
+                                  occ.plannedEndAt,
+                                  occ.timezone,
+                                )}
+                              </p>
+                            </div>
+                            <OccurrenceStatusBadge status={occ.status} />
+                          </li>
+                        ))}
                     </ul>
                   )}
                 </section>
 
                 <section>
-                  <h2 className="text-sm font-semibold text-ink">Riwayat Aktual</h2>
+                  <h2 className="text-sm font-semibold text-ink">
+                    Riwayat Aktual
+                  </h2>
                   {selectedDetail.activityLogs.length === 0 &&
                   selectedDetail.pastOccurrences.length === 0 ? (
                     <p className="mt-3 rounded-xl border border-quiet p-4 text-sm text-sage">
@@ -528,7 +586,9 @@ export function ActivitiesPage() {
                             <p className="font-mono text-xs font-medium text-ink tabular-nums">
                               {formatDateId(log.occurrenceScheduleDate)}
                             </p>
-                            {log.notes && <p className="text-xs text-sage">{log.notes}</p>}
+                            {log.notes && (
+                              <p className="text-xs text-sage">{log.notes}</p>
+                            )}
                           </div>
                           <span className="rounded-md border border-quiet bg-soft-slate px-2 py-0.5 text-xs text-ink">
                             {ACTIVITY_EVENT_LABELS[log.event] ?? log.event}
@@ -551,7 +611,7 @@ export function ActivitiesPage() {
                               {formatTimeRangeFromIso(
                                 occ.plannedStartAt,
                                 occ.plannedEndAt,
-                                occ.timezone
+                                occ.timezone,
                               )}{" "}
                               · {formatDuration(occ.durationMinutes)}
                             </p>
@@ -570,4 +630,3 @@ export function ActivitiesPage() {
     </div>
   );
 }
-

@@ -6,6 +6,8 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
+  role: "admin" | "user";
+  status: "active" | "inactive";
   preferences: {
     timezone: string;
     activeStart?: string;

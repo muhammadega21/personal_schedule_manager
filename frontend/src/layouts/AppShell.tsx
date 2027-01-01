@@ -9,6 +9,7 @@ import {
   Repeat,
   Settings,
   Sparkles,
+  Users,
   X
 } from "lucide-react";
 import { getUserInitials, useCurrentUser } from "../features/auth/useCurrentUser";
@@ -34,6 +35,8 @@ export function AppShell() {
   const userName = user?.name ?? "Pengguna Pribadi";
   const userInitials = getUserInitials(userName);
   const userTimezone = formatTimezoneLabel(user?.preferences?.timezone ?? "Asia/Jakarta");
+  const adminNavigation =
+    user?.role === "admin" ? [{ to: "/admin/users", label: "Manajemen user", icon: Users }] : [];
 
   async function logout() {
     await apiPost("/auth/logout");
@@ -57,7 +60,7 @@ export function AppShell() {
         </div>
 
         <nav className="flex-1 space-y-1" aria-label="Navigasi sidebar">
-          {desktopNavigation.map((item) => {
+          {[...desktopNavigation, ...adminNavigation].map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
@@ -204,7 +207,8 @@ export function AppShell() {
               {[
                 { to: "/templates", label: "Template jadwal", icon: Repeat },
                 { to: "/ai", label: "AI Assistant", icon: Sparkles },
-                { to: "/settings", label: "Pengaturan", icon: Settings }
+                { to: "/settings", label: "Pengaturan", icon: Settings },
+                ...adminNavigation
               ].map((item) => {
                 const Icon = item.icon;
                 return (

@@ -29,11 +29,13 @@ async function main() {
 
   const user = await prisma.user.upsert({
     where: { email },
-    update: { name, passwordHash },
+    update: { name, passwordHash, role: "admin", status: "active" },
     create: {
       name,
       email,
       passwordHash,
+      role: "admin",
+      status: "active",
       preferences: { create: {} },
       categories: {
         create: [...defaultCategories],

@@ -9,6 +9,7 @@ import { DashboardPage } from "../pages/DashboardPage";
 import { PreferencesPage } from "../pages/PreferencesPage";
 import { TemplatesPage } from "../pages/TemplatesPage";
 import { AuthPage } from "../pages/AuthPage";
+import { AdminUsersPage } from "../pages/AdminUsersPage";
 import { RequireAuth } from "../features/auth/RequireAuth";
 
 const queryClient = new QueryClient({
@@ -37,6 +38,7 @@ export function App() {
               <Route path="/templates" element={<TemplatesPage />} />
               <Route path="/ai" element={<AIActivityPage />} />
               <Route path="/settings" element={<PreferencesPage />} />
+              <Route path="/admin/users" element={<AdminUsersPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
           </Route>

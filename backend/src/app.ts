@@ -7,6 +7,7 @@ import { DatabaseSessionStore } from "./lib/session-store.js";
 import { authRouter } from "./routes/auth.js";
 import { meRouter } from "./routes/me.js";
 import { preferencesRouter } from "./routes/preferences.js";
+import { adminUsersRouter } from "./modules/admin/users.router.js";
 import { categoriesRouter } from "./modules/categories/categories.router.js";
 import { tasksRouter } from "./modules/tasks/tasks.router.js";
 import { scheduleTemplatesRouter } from "./modules/schedule-templates/schedule-templates.router.js";
@@ -68,6 +69,7 @@ app.get("/api/health", (_request, response) => {
 
 app.use("/api/me", meRouter);
 app.use("/api/auth", authRouter);
+app.use("/api/admin/users", adminUsersRouter);
 app.use("/api/preferences", preferencesRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/tasks", tasksRouter);
