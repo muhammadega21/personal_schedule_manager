@@ -16,7 +16,7 @@ categoriesRouter.use(requireAuth);
 categoriesRouter.get(
   "/",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const categories = await prisma.category.findMany({
       where: { userId },
       orderBy: { name: "asc" },
@@ -44,7 +44,7 @@ categoriesRouter.get(
 categoriesRouter.post(
   "/",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = createCategorySchema.safeParse(request.body);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Data kategori tidak valid.", parsed.error.flatten());
@@ -82,7 +82,7 @@ categoriesRouter.post(
 categoriesRouter.patch(
   "/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID kategori tidak valid.");
@@ -137,7 +137,7 @@ categoriesRouter.patch(
 categoriesRouter.delete(
   "/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID kategori tidak valid.");

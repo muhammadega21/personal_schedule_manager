@@ -26,7 +26,7 @@ scheduleTemplatesRouter.use(requireAuth);
 scheduleTemplatesRouter.get(
   "/",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = listTemplatesQuerySchema.safeParse(request.query);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Parameter filter tidak valid.", parsed.error.flatten());
@@ -40,7 +40,7 @@ scheduleTemplatesRouter.get(
 scheduleTemplatesRouter.post(
   "/",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = createTemplateSchema.safeParse(request.body);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Data template jadwal tidak valid.", parsed.error.flatten());
@@ -57,7 +57,7 @@ scheduleTemplatesRouter.post(
 scheduleTemplatesRouter.get(
   "/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID template tidak valid.");
@@ -71,7 +71,7 @@ scheduleTemplatesRouter.get(
 scheduleTemplatesRouter.patch(
   "/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID template tidak valid.");
@@ -93,7 +93,7 @@ scheduleTemplatesRouter.patch(
 scheduleTemplatesRouter.post(
   "/:id/pause",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID template tidak valid.");
@@ -107,7 +107,7 @@ scheduleTemplatesRouter.post(
 scheduleTemplatesRouter.post(
   "/:id/resume",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID template tidak valid.");
@@ -124,7 +124,7 @@ scheduleTemplatesRouter.post(
 scheduleTemplatesRouter.post(
   "/:id/archive",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID template tidak valid.");
@@ -138,7 +138,7 @@ scheduleTemplatesRouter.post(
 scheduleTemplatesRouter.post(
   "/:id/generate",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID template tidak valid.");

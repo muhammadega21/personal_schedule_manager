@@ -70,3 +70,19 @@ Dokumen ini menyusun test plan awal dari PRD dan Phase 0.
 - Loading/empty/error states.
 - Status tidak hanya melalui warna.
 
+## 6. Phase 8 Execution Record
+
+| Area | Status | Bukti |
+|---|---|---|
+| Unit/domain test | Lulus | Backend Vitest: scheduling, tasks, AI validation |
+| Integration API/database | Lulus | 70 backend tests pada PostgreSQL |
+| Auth security | Lulus | Register, login, logout, origin guard, session DB-backed |
+| Ownership isolation | Lulus | Integration test resource privat dan auth |
+| Worker/retry/dedupe | Lulus | Reminder worker test lock, stale lock, retry, dedupe |
+| Error response | Lulus | Error internal disanitasi tanpa stack trace |
+| Backup/restore | Lulus | `pg_dump` custom-format dan `pg_restore` ke database test |
+| AI provider failure | Lulus | Test timeout provider mengembalikan `AI_PROVIDER_UNAVAILABLE` |
+| Push failure/retry | Lulus | Transient failure retry dan expired subscription cleanup |
+
+Responsive 1440/1024/834/390/360 px dan keyboard navigation tetap memerlukan pemeriksaan browser/E2E pada environment UI yang aktif.
+

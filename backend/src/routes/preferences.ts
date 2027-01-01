@@ -36,7 +36,7 @@ const preferencesSchema = z.object({
 
 preferencesRouter.get("/", requireAuth, async (request, response) => {
   const preferences = await prisma.userPreference.findUnique({
-    where: { userId: request.session.userId }
+    where: { userId: request.userId }
   });
   response.json({ data: preferences, meta: null });
 });
@@ -57,9 +57,9 @@ preferencesRouter.put("/", requireAuth, async (request, response) => {
 
   const { activeStart, activeEnd, ...preferences } = parsed.data;
   const updated = await prisma.userPreference.upsert({
-    where: { userId: request.session.userId },
+    where: { userId: request.userId },
     create: {
-      userId: request.session.userId!,
+      userId: request.userId!,
       timezone: preferences.timezone,
       activeStart: new Date(`1970-01-01T${activeStart}:00Z`),
       activeEnd: new Date(`1970-01-01T${activeEnd}:00Z`),

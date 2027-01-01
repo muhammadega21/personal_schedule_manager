@@ -11,6 +11,7 @@ import {
   localDateTimeToUtc,
   parseDateOnly
 } from "../../shared/time.js";
+import { replaceRemindersForOccurrence } from "../reminders/reminder.service.js";
 import {
   DEFAULT_SEARCH_WINDOW_DAYS,
   annotateScheduleConflicts,
@@ -110,6 +111,8 @@ function serializeCalendarOccurrence(
     priority: EngineOccurrence["priority"];
     flexibility: EngineOccurrence["flexibility"];
     status: EngineOccurrence["status"];
+    actualStartAt: Date | null;
+    actualEndAt: Date | null;
     timezone: string;
     version: number;
     task: {
@@ -131,12 +134,17 @@ function serializeCalendarOccurrence(
     scheduleDate: formatDateOnly(occ.scheduleDate),
     plannedStartAt: occ.plannedStartAt.toISOString(),
     plannedEndAt: occ.plannedEndAt.toISOString(),
+    actualStartAt: occ.actualStartAt?.toISOString() ?? null,
+    actualEndAt: occ.actualEndAt?.toISOString() ?? null,
     startTime: formatTimeInTimeZone(occ.plannedStartAt.getTime(), displayTimeZone),
     endTime: formatTimeInTimeZone(occ.plannedEndAt.getTime(), displayTimeZone),
     durationMinutes: occ.durationMinutes,
     priority: occ.priority,
     flexibility: occ.flexibility,
     status: occ.status,
+    isOverdue:
+      (occ.status === "scheduled" || occ.status === "postponed") &&
+      occ.plannedEndAt.getTime() < Date.now(),
     timezone: occ.timezone,
     version: occ.version,
     isImmovable: isImmovableOccurrence(occ),
@@ -383,29 +391,33 @@ export async function createOneTimeOccurrence(
     Math.round((plannedEndAt.getTime() - plannedStartAt.getTime()) / 60000)
   );
 
-  const created = await prisma.scheduleOccurrence.create({
-    data: {
-      userId,
-      taskId: task.id,
-      scheduleDate: parseDateOnly(params.date),
-      timezone,
-      plannedStartAt,
-      plannedEndAt,
-      durationMinutes,
-      priority: task.priority,
-      flexibility: task.flexibility,
-      status: "scheduled",
-      originKey: `one-time:${crypto.randomUUID()}`
-    },
-    include: {
-      task: {
-        select: {
-          title: true,
-          notes: true,
-          category: { select: { id: true, name: true, color: true } }
+  const created = await prisma.$transaction(async (tx) => {
+    const occ = await tx.scheduleOccurrence.create({
+      data: {
+        userId,
+        taskId: task.id,
+        scheduleDate: parseDateOnly(params.date),
+        timezone,
+        plannedStartAt,
+        plannedEndAt,
+        durationMinutes,
+        priority: task.priority,
+        flexibility: task.flexibility,
+        status: "scheduled",
+        originKey: `one-time:${crypto.randomUUID()}`
+      },
+      include: {
+        task: {
+          select: {
+            title: true,
+            notes: true,
+            category: { select: { id: true, name: true, color: true } }
+          }
         }
       }
-    }
+    });
+    await replaceRemindersForOccurrence(tx, userId, occ.id, plannedStartAt);
+    return occ;
   });
 
   const { createConflictProposal } = await import("../rescheduler/rescheduler.service.js");
@@ -509,6 +521,8 @@ export async function updateOccurrenceTime(
         }
       }
     });
+
+    await replaceRemindersForOccurrence(tx, userId, occ.id, plannedStartAt);
 
     return occ;
   });

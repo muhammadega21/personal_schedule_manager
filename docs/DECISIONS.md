@@ -10,7 +10,8 @@ Dokumen ini mencatat keputusan yang dikunci sebelum implementasi dan keputusan t
 |---|---|---|
 | DEC-01 | Bahasa | TypeScript frontend dan backend |
 | DEC-02 | Package manager/workspace | npm; frontend dan backend folder terpisah |
-| DEC-03 | Autentikasi | Session cookie HTTP-only, Secure pada HTTPS, SameSite sesuai origin, CSRF protection bila diperlukan, session rotation setelah login |
+| DEC-03 | Autentikasi | Session cookie HTTP-only, Secure pada production/HTTPS, SameSite Strict, origin guard untuk CSRF, session rotation setelah login/register, dan DB-backed session |
+| DEC-03A | Mode penggunaan saat ini | Fitur auth (register, login, logout, session guard, Remember Me) aktif dengan isolasi per akun. Mode single-user lokal tidak lagi menjadi jalur request utama. |
 | DEC-04 | Password hashing | Argon2id atau bcrypt dengan parameter aman |
 | DEC-05 | API | REST `/api`, response `{data, meta}`, error `{success:false,error:{code,message,details}}` |
 | DEC-06 | Database | PostgreSQL + Prisma |
@@ -36,6 +37,7 @@ Dokumen ini mencatat keputusan yang dikunci sebelum implementasi dan keputusan t
 | DEC-11A | Hosting/domain | Sebelum deployment |
 | DEC-12A | Scope PostgreSQL lokal | Sebelum Phase 1 |
 | DEC-13A | P1 productivity report scope | Setelah MVP stabil |
+| DEC-14A | Implementasi ulang auth & isolasi multi-user | Wajib sebelum penggunaan publik/multi-user (lihat `DEC-03A`) |
 
 ## 3. Desain dan UX Readiness
 

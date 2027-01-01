@@ -28,7 +28,7 @@ schedulingRouter.use(requireAuth);
 schedulesRouter.get(
   "/daily",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = dailyScheduleQuerySchema.safeParse(request.query);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Parameter tanggal tidak valid.", parsed.error.flatten());
@@ -42,7 +42,7 @@ schedulesRouter.get(
 schedulesRouter.get(
   "/weekly",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = weeklyScheduleQuerySchema.safeParse(request.query);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Parameter minggu tidak valid.", parsed.error.flatten());
@@ -57,7 +57,7 @@ schedulesRouter.get(
 schedulesRouter.post(
   "/occurrences",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = createOccurrenceSchema.safeParse(request.body);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Data jadwal tidak valid.", parsed.error.flatten());
@@ -71,7 +71,7 @@ schedulesRouter.post(
 schedulesRouter.patch(
   "/occurrences/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID jadwal tidak valid.");
@@ -90,7 +90,7 @@ schedulesRouter.patch(
 schedulingRouter.post(
   "/availability",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = availabilityRequestSchema.safeParse(request.body);
     if (!parsed.success) {
       throw new AppError(
@@ -109,7 +109,7 @@ schedulingRouter.post(
 schedulingRouter.post(
   "/conflicts",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = conflictsRequestSchema.safeParse(request.body);
     if (!parsed.success) {
       throw new AppError(

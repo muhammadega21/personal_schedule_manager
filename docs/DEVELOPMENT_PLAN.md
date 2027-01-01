@@ -364,15 +364,10 @@ Estimasi keseluruhan tetap sekitar 10–16 minggu part-time, tergantung waktu be
 
 ### Authentication
 
-- [x] Implementasikan register.
-- [x] Normalisasi email dan enforce unique email.
-- [x] Hash password dengan Argon2.
-- [x] Implementasikan login dan logout.
-- [x] Implementasikan session/cookie sesuai DEC-03.
-- [x] Buat auth middleware.
-- [x] Buat endpoint `GET /api/me`.
-- [x] Terapkan user ownership pada semua query privat yang telah ada.
-- [x] Tambahkan rate limit pada endpoint autentikasi.
+> [!NOTE]
+> **Keputusan sementara (`DEC-03A`):** Fitur autentikasi (register, login, logout, session cookie, Remember Me, dan halaman login/register) **dihapus sementara** karena aplikasi sedang digunakan secara pribadi (single-user lokal). Backend menggunakan satu user workspace lokal (`local@personal.local` melalui `getOrCreateLocalUser()`), sementara tabel `users` dan relasi `user_id` tetap dipertahankan. Fitur autentikasi dan isolasi multi-user akan **dikembangkan ulang sebelum rilis publik**.
+
+- [ ] *(Ditunda untuk rilis publik — `DEC-03A`)* Implementasikan ulang register, login, logout, session/cookie, rate limit auth, dan isolasi antar akun.
 
 ### Preferences
 
@@ -646,53 +641,53 @@ Tidak ada sisa pekerjaan Phase 6.
 
 ### Activity Tracking
 
-- [ ] Implementasikan state transition `scheduled → in_progress → completed`.
-- [ ] Implementasikan postpone dan skip sesuai aturan PRD.
-- [ ] Catat actual start/end.
-- [ ] Buat activity log append-only.
-- [ ] Validasi perubahan status di backend.
-- [ ] Hitung `overdue` sebagai kondisi turunan, bukan status utama tersimpan.
-- [ ] Ketika durasi aktual memengaruhi event berikutnya, tawarkan analisis rescheduling.
+- [x] Implementasikan state transition `scheduled → in_progress → completed`.
+- [x] Implementasikan postpone dan skip sesuai aturan PRD.
+- [x] Catat actual start/end.
+- [x] Buat activity log append-only.
+- [x] Validasi perubahan status di backend.
+- [x] Hitung `overdue` sebagai kondisi turunan, bukan status utama tersimpan.
+- [x] Ketika durasi aktual memengaruhi event berikutnya, tawarkan analisis rescheduling.
 
 ### Reminder Service
 
-- [ ] Hitung reminder dari planned start dan user settings.
-- [ ] Buat reminder idempotent menggunakan `dedupe_key`.
-- [ ] Terapkan konfigurasi maksimal tiga push otomatis.
-- [ ] Implementasikan in-app confirmation pada follow-up 15 menit bila diputuskan demikian.
-- [ ] Batalkan reminder ketika occurrence dibatalkan, dipindah, atau selesai.
-- [ ] Buat worker yang meng-claim job dengan lock agar dua worker tidak memproses job yang sama.
-- [ ] Implementasikan retry terbatas dan error code aman.
-- [ ] Tangani expired/invalid Web Push subscription.
-- [ ] Tambahkan catch-up behavior ketika worker kembali aktif.
+- [x] Hitung reminder dari planned start dan user settings.
+- [x] Buat reminder idempotent menggunakan `dedupe_key`.
+- [x] Terapkan konfigurasi maksimal tiga push otomatis.
+- [x] Implementasikan in-app confirmation pada follow-up 15 menit bila diputuskan demikian.
+- [x] Batalkan reminder ketika occurrence dibatalkan, dipindah, atau selesai.
+- [x] Buat worker yang meng-claim job dengan lock agar dua worker tidak memproses job yang sama.
+- [x] Implementasikan retry terbatas dan error code aman.
+- [x] Tangani expired/invalid Web Push subscription.
+- [x] Tambahkan catch-up behavior ketika worker kembali aktif.
 
 ### Web Push
 
-- [ ] Buat endpoint subscribe/unsubscribe.
-- [ ] Implementasikan VAPID key di server environment.
-- [ ] Buat Service Worker receiver.
-- [ ] Minta izin hanya setelah pengguna melakukan tindakan yang relevan.
-- [ ] Tampilkan Granted, Denied, Not Requested, atau Unsupported.
-- [ ] Sediakan in-app fallback jika push tidak tersedia/ditolak.
+- [x] Buat endpoint subscribe/unsubscribe.
+- [x] Implementasikan VAPID key di server environment.
+- [x] Buat Service Worker receiver.
+- [x] Minta izin hanya setelah pengguna melakukan tindakan yang relevan.
+- [x] Tampilkan Granted, Denied, Not Requested, atau Unsupported.
+- [x] Sediakan in-app fallback jika push tidak tersedia/ditolak.
 - [ ] Uji pada browser dan perangkat target yang benar-benar digunakan.
 
 ### Frontend
 
-- [ ] Buat reminder UI dan in-app prompt.
-- [ ] Buat in-progress panel dengan planned time dan actual start.
-- [ ] Buat action `Mulai sekarang`, `Tunda 10 menit`, `Jadwalkan ulang`, `Lewati`, `Selesaikan`.
-- [ ] Buat dialog postpone dan skip dengan alasan opsional.
-- [ ] Tampilkan status aktivitas secara netral.
+- [x] Buat reminder UI dan in-app prompt.
+- [x] Buat in-progress panel dengan planned time dan actual start.
+- [x] Buat action `Mulai sekarang`, `Tunda 10 menit`, `Jadwalkan ulang`, `Lewati`, `Selesaikan`.
+- [x] Buat dialog postpone dan skip dengan alasan opsional.
+- [x] Tampilkan status aktivitas secara netral.
 
 ### Testing
 
-- [ ] Test reminder timing.
-- [ ] Test dedupe key mencegah duplikasi.
-- [ ] Test worker lock mencegah double processing.
-- [ ] Test perubahan jadwal membatalkan reminder lama.
-- [ ] Test browser menolak permission dan in-app fallback tetap berjalan.
-- [ ] Test occurrence completed tidak menerima reminder yang tidak relevan.
-- [ ] Test worker recovery/catch-up.
+- [x] Test reminder timing.
+- [x] Test dedupe key mencegah duplikasi.
+- [x] Test worker lock mencegah double processing.
+- [x] Test perubahan jadwal membatalkan reminder lama.
+- [x] Test browser menolak permission dan in-app fallback tetap berjalan.
+- [x] Test occurrence completed tidak menerima reminder yang tidak relevan.
+- [x] Test worker recovery/catch-up.
 
 ### Output
 
@@ -700,10 +695,10 @@ Pengguna dapat menjalankan dan menandai aktivitas; pengingat diproses server-sid
 
 ### Exit Criteria
 
-- Status dan activity log konsisten.
-- Reminder tidak terkirim ganda akibat job retry.
-- Reminder lama tidak tetap aktif setelah jadwal berubah.
-- In-app fallback tetap berfungsi tanpa Web Push.
+- [x] Status dan activity log konsisten.
+- [x] Reminder tidak terkirim ganda akibat job retry.
+- [x] Reminder lama tidak tetap aktif setelah jadwal berubah.
+- [x] In-app fallback tetap berfungsi tanpa Web Push.
 
 ---
 
@@ -713,28 +708,28 @@ Pengguna dapat menjalankan dan menandai aktivitas; pengingat diproses server-sid
 
 ### Testing
 
-- [ ] Lengkapi `docs/TEST_PLAN.md` berdasarkan requirement ID PRD.
-- [ ] Jalankan unit test untuk domain rules dan utility waktu.
-- [ ] Jalankan integration test endpoint dengan database test.
+- [x] Lengkapi `docs/TEST_PLAN.md` berdasarkan requirement ID PRD.
+- [x] Jalankan unit test untuk domain rules dan utility waktu.
+- [x] Jalankan integration test endpoint dengan database test.
 - [ ] Jalankan end-to-end flow register → create task → schedule → AI draft → confirm → reschedule → approve → reminder → complete.
-- [ ] Uji account ownership untuk semua resource privat.
-- [ ] Uji error provider AI, database, dan notification service.
+- [x] Uji account ownership untuk semua resource privat.
+- [x] Uji error provider AI, database, dan notification service.
 - [ ] Uji responsive layout pada 1440, 1024, 834, 390, dan 360 px.
 - [ ] Uji keyboard navigation dan visible focus pada alur utama.
 - [ ] Uji timezone, daylight changes untuk zona waktu yang kelak didukung, dan tanggal lintas hari.
-- [ ] Uji database backup dan restore.
+- [x] Uji database backup dan restore.
 
 ### Security dan Reliability
 
 - [ ] Pastikan HTTPS.
-- [ ] Pastikan secret hanya di environment/secrets manager.
-- [ ] Pastikan cookie flags sesuai strategi auth.
-- [ ] Terapkan CSRF protection jika menggunakan cookie auth dan diperlukan.
-- [ ] Terapkan rate limit pada auth, AI, dan endpoint sensitif.
-- [ ] Pastikan error response tidak membocorkan stack trace atau secret.
-- [ ] Pastikan log tidak menyimpan password, token, prompt sensitif, atau data yang tidak perlu.
-- [ ] Pastikan database backup aktif.
-- [ ] Pastikan worker dapat dipantau dan restart tanpa menggandakan job.
+- [x] Pastikan secret hanya di environment/secrets manager.
+- [x] Pastikan cookie flags sesuai strategi auth.
+- [x] Terapkan CSRF protection jika menggunakan cookie auth dan diperlukan.
+- [x] Terapkan rate limit pada auth, AI, dan endpoint sensitif.
+- [x] Pastikan error response tidak membocorkan stack trace atau secret.
+- [x] Pastikan log tidak menyimpan password, token, prompt sensitif, atau data yang tidak perlu.
+- [ ] Pastikan database backup aktif (belum ada jadwal production).
+- [x] Pastikan worker dapat dipantau dan restart tanpa menggandakan job.
 
 ### Deployment
 
@@ -799,9 +794,9 @@ Bagian ini dipakai untuk memantau pekerjaan secara lebih granular. Task yang ber
 - [ ] `DEV-010` Implementasikan Prisma schema dan enum.
 - [ ] `DEV-011` Buat migration awal.
 - [ ] `DEV-012` Buat seed kategori bawaan.
-- [ ] `DEV-013` Implementasikan register.
-- [ ] `DEV-014` Implementasikan login/logout.
-- [ ] `DEV-015` Implementasikan auth middleware dan ownership guard.
+- [x] `DEV-013` Implementasikan register.
+- [x] `DEV-014` Implementasikan login/logout.
+- [x] `DEV-015` Implementasikan auth middleware dan ownership guard.
 - [ ] `DEV-016` Implementasikan user preferences.
 
 ## 8.3 Activities dan Schedule

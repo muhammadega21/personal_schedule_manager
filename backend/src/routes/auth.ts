@@ -1,36 +1,47 @@
 import argon2 from "argon2";
-import { Router } from "express";
+import { Router, type Request } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { env } from "../config/env.js";
 import { prisma } from "../lib/prisma.js";
-
-export const authRouter = Router();
-
-export const REMEMBER_ME_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+import { requireAuth } from "../middleware/auth.js";
+import { asyncHandler, AppError } from "../shared/errors.js";
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  skip: () => env.NODE_ENV === "test"
+  message: {
+    success: false,
+    error: {
+      code: "TOO_MANY_REQUESTS",
+      message: "Terlalu banyak percobaan autentikasi.",
+      details: []
+    }
+  }
 });
 
 const credentialsSchema = z.object({
-  email: z.string().email("Format email belum valid.").transform((value) => value.trim().toLowerCase()),
-  password: z.string().min(12, "Kata sandi minimal 12 karakter.").max(128),
+  email: z.string().email("Email tidak valid").trim().toLowerCase().max(255),
+  password: z.string().min(12, "Password minimal 12 karakter").max(128),
   rememberMe: z.boolean().optional().default(false)
 });
 
 const registerSchema = credentialsSchema.extend({
-  name: z.string().trim().min(1, "Nama lengkap wajib diisi.").max(120)
+  name: z.string().trim().min(2, "Nama minimal 2 karakter").max(120)
 });
 
-function applyRememberMeCookie(
-  cookie: { maxAge?: number; expires?: Date | null },
-  rememberMe: boolean
-): void {
+const DEFAULT_CATEGORIES = [
+  { name: "Akademik", color: "#3E776B" },
+  { name: "Learning", color: "#68746F" },
+  { name: "Personal", color: "#7C463A" }
+] as const;
+
+export const REMEMBER_ME_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+function applyRememberMeCookie(cookie: Request["session"]["cookie"], rememberMe: boolean): void {
   if (rememberMe) {
     cookie.maxAge = REMEMBER_ME_MAX_AGE_MS;
   } else {
@@ -39,119 +50,105 @@ function applyRememberMeCookie(
   }
 }
 
-authRouter.post("/register", authLimiter, async (request, response) => {
-  const parsed = registerSchema.safeParse(request.body);
-  if (!parsed.success) {
-    response.status(400).json({
-      success: false,
-      error: {
-        code: "VALIDATION_ERROR",
-        message: "Data registrasi tidak valid.",
-        details: parsed.error.flatten()
-      }
-    });
-    return;
-  }
+export const authRouter = Router();
 
-  const { name, email, password, rememberMe } = parsed.data;
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    response.status(409).json({
-      success: false,
-      error: {
-        code: "EMAIL_ALREADY_EXISTS",
-        message: "Email sudah digunakan.",
-        details: []
-      }
-    });
-    return;
-  }
+authRouter.use(authLimiter);
 
-  const passwordHash = await argon2.hash(password);
-  const user = await prisma.user.create({
-    data: {
-      name,
-      email,
-      passwordHash,
-      preferences: {
-        create: {}
-      },
-      categories: {
-        create: [
-          { name: "Akademik", color: "#3E776B" },
-          { name: "Learning", color: "#68746F" },
-          { name: "Personal", color: "#7C463A" }
-        ]
-      }
-    },
-    select: { id: true, name: true, email: true }
-  });
-
-  request.session.userId = user.id;
-  applyRememberMeCookie(request.session.cookie, rememberMe);
-  request.session.save(() => {
-    response.status(201).json({ data: user, meta: { rememberMe } });
-  });
-});
-
-authRouter.post("/login", authLimiter, async (request, response) => {
-  const parsed = credentialsSchema.safeParse(request.body);
-  if (!parsed.success) {
-    response.status(400).json({
-      success: false,
-      error: {
-        code: "VALIDATION_ERROR",
-        message: "Email atau kata sandi tidak valid.",
-        details: parsed.error.flatten()
-      }
-    });
-    return;
-  }
-
-  const { email, password, rememberMe } = parsed.data;
-  const user = await prisma.user.findUnique({
-    where: { email }
-  });
-  const valid = user ? await argon2.verify(user.passwordHash, password) : false;
-  if (!user || !valid) {
-    response.status(401).json({
-      success: false,
-      error: {
-        code: "INVALID_CREDENTIALS",
-        message: "Email atau kata sandi salah.",
-        details: []
-      }
-    });
-    return;
-  }
-
-  request.session.regenerate((error) => {
-    if (error) {
-      response.status(500).json({
-        success: false,
-        error: { code: "INTERNAL_ERROR", message: "Gagal membuat sesi.", details: [] }
-      });
-      return;
+authRouter.post(
+  "/register",
+  asyncHandler(async (request, response) => {
+    const parsed = registerSchema.safeParse(request.body);
+    if (!parsed.success) {
+      throw new AppError(400, "VALIDATION_ERROR", "Data registrasi tidak valid.", parsed.error.flatten());
     }
-    request.session.userId = user.id;
-    applyRememberMeCookie(request.session.cookie, rememberMe);
-    request.session.save(() => {
-      response.json({
-        data: { id: user.id, name: user.name, email: user.email },
-        meta: { rememberMe }
-      });
-    });
-  });
-});
 
-authRouter.post("/logout", (request, response) => {
-  request.session.destroy(() => {
+    const existing = await prisma.user.findUnique({
+      where: { email: parsed.data.email },
+      select: { id: true }
+    });
+    if (existing) {
+      throw new AppError(409, "EMAIL_ALREADY_EXISTS", "Email sudah terdaftar.");
+    }
+
+    const passwordHash = await argon2.hash(parsed.data.password, {
+      type: argon2.argon2id,
+      memoryCost: 19_456,
+      timeCost: 2,
+      parallelism: 1
+    });
+
+    let user: { id: string; name: string; email: string };
+    try {
+      user = await prisma.user.create({
+        data: {
+          name: parsed.data.name,
+          email: parsed.data.email,
+          passwordHash,
+          preferences: { create: {} },
+          categories: { create: [...DEFAULT_CATEGORIES] }
+        },
+        select: { id: true, name: true, email: true }
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+        throw new AppError(409, "EMAIL_ALREADY_EXISTS", "Email sudah terdaftar.");
+      }
+      throw error;
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      request.session.regenerate((error) => (error ? reject(error) : resolve()));
+    });
+    request.session.userId = user.id;
+    applyRememberMeCookie(request.session.cookie, parsed.data.rememberMe);
+
+    response.status(201).json({ data: user, meta: { rememberMe: parsed.data.rememberMe } });
+  })
+);
+
+authRouter.post(
+  "/login",
+  asyncHandler(async (request, response) => {
+    const parsed = credentialsSchema.safeParse(request.body);
+    if (!parsed.success) {
+      throw new AppError(400, "VALIDATION_ERROR", "Data login tidak valid.", parsed.error.flatten());
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: parsed.data.email },
+      select: { id: true, name: true, email: true, passwordHash: true }
+    });
+    const valid = user ? await argon2.verify(user.passwordHash, parsed.data.password) : false;
+    if (!user || !valid) {
+      throw new AppError(401, "INVALID_CREDENTIALS", "Email atau password salah.");
+    }
+
+    await new Promise<void>((resolve, reject) => {
+      request.session.regenerate((error) => (error ? reject(error) : resolve()));
+    });
+    request.session.userId = user.id;
+    applyRememberMeCookie(request.session.cookie, parsed.data.rememberMe);
+
+    response.json({
+      data: { id: user.id, name: user.name, email: user.email },
+      meta: { rememberMe: parsed.data.rememberMe }
+    });
+  })
+);
+
+authRouter.post(
+  "/logout",
+  requireAuth,
+  asyncHandler(async (request, response) => {
+    await new Promise<void>((resolve, reject) => {
+      request.session.destroy((error) => (error ? reject(error) : resolve()));
+    });
     response.clearCookie("psm.sid", {
       path: "/",
       httpOnly: true,
       secure: env.NODE_ENV === "production",
-      sameSite: env.NODE_ENV === "production" ? "strict" : "lax"
+      sameSite: "strict"
     });
-    response.json({ data: { logged_out: true }, meta: null });
-  });
-});
+    response.json({ data: { loggedOut: true }, meta: null });
+  })
+);

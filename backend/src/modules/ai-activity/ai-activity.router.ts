@@ -29,7 +29,7 @@ const aiRateLimiter = rateLimit({
   limit: env.AI_RATE_LIMIT_PER_HOUR,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  keyGenerator: (request) => request.session.userId ?? request.ip ?? "anonymous",
+  keyGenerator: (request) => request.userId ?? request.ip ?? "anonymous",
   skip: () => env.NODE_ENV === "test",
   message: {
     success: false,
@@ -45,7 +45,7 @@ aiActivityRouter.post(
   "/parse-activity",
   aiRateLimiter,
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = parseActivityRequestSchema.safeParse(request.body);
     if (!parsed.success) {
       throw new AppError(
@@ -64,7 +64,7 @@ aiActivityRouter.post(
 aiActivityRouter.get(
   "/interactions/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID interaksi tidak valid.");
@@ -79,7 +79,7 @@ aiActivityRouter.post(
   "/interactions/:id/clarify",
   aiRateLimiter,
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID interaksi tidak valid.");
@@ -103,7 +103,7 @@ aiActivityRouter.post(
 aiActivityRouter.patch(
   "/interactions/:id/items/:itemId",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = itemParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Parameter ID tidak valid.");
@@ -132,7 +132,7 @@ aiActivityRouter.patch(
 aiActivityRouter.delete(
   "/interactions/:id/items/:itemId",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = itemParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Parameter ID tidak valid.");
@@ -146,7 +146,7 @@ aiActivityRouter.delete(
 aiActivityRouter.post(
   "/interactions/:id/confirm",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID interaksi tidak valid.");
@@ -163,7 +163,7 @@ aiActivityRouter.post(
 aiActivityRouter.post(
   "/interactions/:id/cancel",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID interaksi tidak valid.");

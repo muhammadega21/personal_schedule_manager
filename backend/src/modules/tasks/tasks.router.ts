@@ -23,7 +23,7 @@ tasksRouter.use(requireAuth);
 tasksRouter.get(
   "/",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = listTasksQuerySchema.safeParse(request.query);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Parameter filter tidak valid.", parsed.error.flatten());
@@ -37,7 +37,7 @@ tasksRouter.get(
 tasksRouter.post(
   "/",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const parsed = createTaskSchema.safeParse(request.body);
     if (!parsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "Data aktivitas tidak valid.", parsed.error.flatten());
@@ -51,7 +51,7 @@ tasksRouter.post(
 tasksRouter.get(
   "/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID aktivitas tidak valid.");
@@ -65,7 +65,7 @@ tasksRouter.get(
 tasksRouter.patch(
   "/:id",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID aktivitas tidak valid.");
@@ -84,7 +84,7 @@ tasksRouter.patch(
 tasksRouter.post(
   "/:id/archive",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID aktivitas tidak valid.");
@@ -98,7 +98,7 @@ tasksRouter.post(
 tasksRouter.post(
   "/:id/restore",
   asyncHandler(async (request, response) => {
-    const userId = request.session.userId!;
+    const userId = request.userId!;
     const paramParsed = uuidParamSchema.safeParse(request.params);
     if (!paramParsed.success) {
       throw new AppError(400, "VALIDATION_ERROR", "ID aktivitas tidak valid.");

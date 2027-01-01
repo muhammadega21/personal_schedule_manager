@@ -1,7 +1,15 @@
-import "express-session";
+export {};
 
 declare module "express-session" {
   interface SessionData {
     userId?: string;
+  }
+}
+
+declare global {
+  namespace Express {
+    interface Request {
+      userId?: string;
+    }
   }
 }

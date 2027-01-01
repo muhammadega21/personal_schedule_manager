@@ -6,7 +6,7 @@ export const meRouter = Router();
 
 meRouter.get("/", requireAuth, async (request, response) => {
   const user = await prisma.user.findUnique({
-    where: { id: request.session.userId },
+    where: { id: request.userId },
     select: {
       id: true,
       name: true,

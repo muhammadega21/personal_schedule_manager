@@ -1,3 +1,4 @@
+import { replaceRemindersForOccurrence } from "../reminders/reminder.service.js";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../shared/errors.js";
 import { formatDateOnly, parseDateOnly } from "../../shared/time.js";
@@ -35,51 +36,6 @@ type ProposalRecord = {
     occurrence: { task: { title: string } };
   }>;
 };
-
-type ReminderSettings = {
-  before?: boolean;
-  atStart?: boolean;
-  after5?: boolean;
-  inApp15?: boolean;
-};
-
-function buildReminderRows(occurrenceId: string, plannedStartAt: Date, settings: ReminderSettings) {
-  const startIso = plannedStartAt.toISOString();
-  const rows = [];
-  if (settings.before !== false) {
-    rows.push({
-      occurrenceId,
-      scheduledAt: new Date(plannedStartAt.getTime() - 15 * 60_000),
-      reminderType: "before_start" as const,
-      dedupeKey: `${occurrenceId}:before_start:${startIso}`
-    });
-  }
-  if (settings.atStart !== false) {
-    rows.push({
-      occurrenceId,
-      scheduledAt: plannedStartAt,
-      reminderType: "at_start" as const,
-      dedupeKey: `${occurrenceId}:at_start:${startIso}`
-    });
-  }
-  if (settings.after5 !== false) {
-    rows.push({
-      occurrenceId,
-      scheduledAt: new Date(plannedStartAt.getTime() + 5 * 60_000),
-      reminderType: "after_start" as const,
-      dedupeKey: `${occurrenceId}:after_start:${startIso}`
-    });
-  }
-  if (settings.inApp15 !== false) {
-    rows.push({
-      occurrenceId,
-      scheduledAt: new Date(plannedStartAt.getTime() + 15 * 60_000),
-      reminderType: "in_app_confirmation" as const,
-      dedupeKey: `${occurrenceId}:in_app_confirmation:${startIso}`
-    });
-  }
-  return rows;
-}
 
 function serialize(proposal: ProposalRecord) {
   return {
@@ -280,19 +236,10 @@ export async function approveProposal(userId: string, id: string) {
         const conflict = await tx.scheduleOccurrence.findFirst({ where: { userId, id: { not: occurrence.id }, status: { notIn: ["completed", "skipped"] }, plannedStartAt: { lt: item.newEndAt }, plannedEndAt: { gt: item.newStartAt } } });
         if (conflict) throw new AppError(409, "SCHEDULE_CONFLICT", "Slot proposal sudah terisi.");
       }
-      const preference = await tx.userPreference.findUnique({ where: { userId } });
-      const reminderSettings =
-        preference?.reminderSettings && typeof preference.reminderSettings === "object"
-          ? (preference.reminderSettings as ReminderSettings)
-          : {};
       for (const item of proposal.items) {
-        await tx.reminder.updateMany({ where: { occurrenceId: item.occurrenceId, status: "pending" }, data: { status: "cancelled" } });
         await tx.scheduleOccurrence.update({ where: { id: item.occurrenceId }, data: { scheduleDate: item.newScheduleDate, plannedStartAt: item.newStartAt, plannedEndAt: item.newEndAt, version: { increment: 1 } } });
         await tx.scheduleHistory.create({ data: { occurrenceId: item.occurrenceId, changedBy: userId, reason: item.reason, oldValues: { startAt: item.oldStartAt, endAt: item.oldEndAt }, newValues: { startAt: item.newStartAt, endAt: item.newEndAt } } });
-        await tx.reminder.createMany({
-          data: buildReminderRows(item.occurrenceId, item.newStartAt, reminderSettings),
-          skipDuplicates: true
-        });
+        await replaceRemindersForOccurrence(tx, userId, item.occurrenceId, item.newStartAt);
       }
       return tx.rescheduleProposal.update({ where: { id }, data: { status: "approved", decidedAt: new Date() }, include: proposalInclude });
     });

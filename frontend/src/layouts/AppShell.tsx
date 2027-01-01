@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import {
   Calendar,
   Clock,
   LayoutGrid,
   ListTodo,
-  LogOut,
   MoreHorizontal,
   Repeat,
   Settings,
@@ -14,8 +12,9 @@ import {
   X
 } from "lucide-react";
 import { getUserInitials, useCurrentUser } from "../features/auth/useCurrentUser";
-import { apiPost } from "../lib/api-client";
 import { formatTimezoneLabel } from "../lib/formatters";
+import { useQueryClient } from "@tanstack/react-query";
+import { apiPost } from "../lib/api-client";
 
 const desktopNavigation = [
   { to: "/", label: "Dashboard", icon: LayoutGrid },
@@ -27,28 +26,19 @@ const desktopNavigation = [
 
 export function AppShell() {
   const [moreOpen, setMoreOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const meQuery = useCurrentUser();
 
   const user = meQuery.data?.data ?? null;
-  const userName = user?.name ?? "Pengguna";
+  const userName = user?.name ?? "Pengguna Pribadi";
   const userInitials = getUserInitials(userName);
   const userTimezone = formatTimezoneLabel(user?.preferences?.timezone ?? "Asia/Jakarta");
 
-  async function handleLogout() {
-    if (loggingOut) return;
-    setLoggingOut(true);
-    try {
-      await apiPost("/auth/logout");
-    } catch {
-      // Even if request fails, clear local session cache and redirect to login.
-    } finally {
-      queryClient.clear();
-      setMoreOpen(false);
-      navigate("/login", { replace: true });
-    }
+  async function logout() {
+    await apiPost("/auth/logout");
+    queryClient.removeQueries({ queryKey: ["me"] });
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -117,17 +107,14 @@ export function AppShell() {
                 <p className="truncate font-mono text-[11px] text-sage">{userTimezone}</p>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="mt-2 min-h-11 w-full rounded-xl px-3 text-left text-sm text-sage hover:bg-soft-slate"
+            >
+              Keluar
+            </button>
           </div>
-
-          <button
-            type="button"
-            disabled={loggingOut}
-            onClick={() => void handleLogout()}
-            className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-sage transition-colors hover:bg-danger-wash hover:text-danger disabled:opacity-60"
-          >
-            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{loggingOut ? "Keluar..." : "Keluar"}</span>
-          </button>
         </div>
       </aside>
 
@@ -142,7 +129,7 @@ export function AppShell() {
           <div
             className="flex h-9 w-9 items-center justify-center rounded-full border border-quiet bg-soft-slate text-xs font-semibold text-ink"
             title={`${userName} · ${userTimezone}`}
-            aria-label={`Masuk sebagai ${userName}`}
+            aria-label={userName}
           >
             {userInitials}
           </div>
@@ -238,7 +225,7 @@ export function AppShell() {
               })}
             </div>
 
-            <div className="mt-4 space-y-2 border-t border-quiet pt-4">
+            <div className="mt-4 border-t border-quiet pt-4">
               <div className="flex items-center gap-2.5 rounded-xl border border-quiet bg-mist/70 p-2.5">
                 <div
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-quiet bg-soft-slate text-xs font-semibold text-ink"
@@ -251,15 +238,6 @@ export function AppShell() {
                   <p className="truncate font-mono text-[11px] text-sage">{userTimezone}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                disabled={loggingOut}
-                onClick={() => void handleLogout()}
-                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-medium text-danger hover:bg-danger-wash disabled:opacity-60"
-              >
-                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{loggingOut ? "Keluar..." : "Keluar"}</span>
-              </button>
             </div>
           </div>
         </div>
